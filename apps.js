@@ -2,5 +2,5 @@
    img is its poster (600 x 400). look is the lettering: 'gold' or 'neon'. by (optional) is a logo shown after the name. */
 window.APPS = [
   { name: "We Don't Need Rhodes", line: 'Fly Rhode Island', go: 'rhodes/', img: 'art/rhodes.svg', look: 'neon' },
-  { name: 'clipER', by: 'logo.png', line: 'Cut your videos', go: 'cliper/', img: 'art/cliper.svg', look: 'gold' }
+  { name: 'clipER', mark: 'er', by: 'logo.png', line: 'Cut your videos', go: 'cliper/', img: 'art/cliper.svg', look: 'gold' }
 ];

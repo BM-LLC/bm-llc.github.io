@@ -73,7 +73,8 @@ function step() {
   $('su-next').textContent = k === 'done' ? (mode === 'first' ? 'Start' : 'Save') : 'Next';
   $('su-next').parentNode.style.display = k === 'hello' || k === 'style' ? 'none' : '';
   const st = $('su-title'); st.classList.toggle('appmark', mode === 'first');
-  if (mode === 'first') st.innerHTML = `clipER<span class="by">by</span><img src="logo.png" alt="Barrington Music">`; else st.textContent = mode === 'edit' ? (b.name || 'Brand') : 'Your brand';
+  if (mode !== 'first') st.removeAttribute('aria-label');
+  if (mode === 'first') st.innerHTML = `<span class="wm" aria-hidden="true">clip<span class="er"><i>ER</i></span></span><span class="by" aria-hidden="true">by</span><img src="logo.png" alt="Barrington Music">`; st.setAttribute('aria-label', 'clipER by Barrington Music'); else st.textContent = mode === 'edit' ? (b.name || 'Brand') : 'Your brand';
   let h = '';
   if (k === 'hello') h = `<h2 class="su-h">Set up your brand</h2>
     <button class="bigopt" data-pickbm="1"><img src="logo.png" alt=""><span><b>Barrington Music</b><small>Studio look, ready</small></span></button>
