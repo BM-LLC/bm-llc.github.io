@@ -2523,6 +2523,25 @@ else{if(v<0.05)this.q++;else this.q=0;if(this.q>2400)this.on=false;}}}return tru
     return { offs, pic: pic.length, aud: aud.length };
   }
 
+  // play a file in a plain video element (sound through the same kind of audio path) and time flashes vs beeps
+  async function playTest(blob, label) {
+    const ctx = QC.audio.ctx;
+    const v = document.createElement('video'); v.playsInline = true; v.src = URL.createObjectURL(blob); document.body.appendChild(v);
+    v.style.cssText = 'position:fixed;left:0;bottom:0;width:80px;height:45px;z-index:100000';
+    await new Promise(r => { v.onloadeddata = r; setTimeout(r, 5000); });
+    const src = ctx.createMediaElementSource(v), d2 = new AudioWorkletNode(ctx, 'det'), z = ctx.createGain(); z.gain.value = 0;
+    src.connect(d2); d2.connect(z); z.connect(ctx.destination); const pass = ctx.createGain(); pass.gain.value = 0.0001; src.connect(pass); pass.connect(ctx.destination);
+    const heard = [];
+    d2.port.onmessage = e => { const ts = ctx.getOutputTimestamp(); heard.push(ts.performanceTime + (e.data - ts.contextTime) * 1000); };
+    const c = document.createElement('canvas'); c.width = 8; c.height = 8; const g = c.getContext('2d', { willReadFrequently: true }); let prev = 0; const shown = [];
+    const cb = (now, md) => { g.drawImage(v, 0, 0, 8, 8); const p = g.getImageData(4, 4, 1, 1).data[0]; if (p > 180 && prev < 90) shown.push(md.expectedDisplayTime); prev = p; v.requestVideoFrameCallback(cb); };
+    v.requestVideoFrameCallback(cb);
+    await new Promise(r => { v.onended = r; setTimeout(r, 25000); v.play().catch(r); });
+    await sleep(300); try { src.disconnect(); d2.disconnect(); } catch (e) {} v.remove();
+    const o = shown.map(s => { let b = null; heard.forEach(h => { if (b === null || Math.abs(h - s) < Math.abs(b - s)) b = h; }); return b !== null && Math.abs(b - s) < 500 ? s - b : null; }).filter(x => x !== null);
+    log(`${label} played back: flashes ${shown.length}, beeps ${heard.length}, picture minus sound (ms): ${o.map(f1).join(' ')}  median ${f1(med(o))}`);
+    return o;
+  }
   // export: tap the exact streams the recorder gets (same clock) and also decode the finished file
   async function exportTest(name, segs, speed) {
     S.speed = speed;
@@ -2551,7 +2570,6 @@ else{if(v<0.05)this.q++;else this.q=0;if(this.q>2400)this.on=false;}}}return tru
     await sleep(300); readers.forEach(r => { try { r.cancel(); } catch (e) {} });
     const pair = (vs, as) => vs.map(v => { let b = null; as.forEach(a => { if (b === null || Math.abs(a - v) < Math.abs(b - v)) b = a; }); return b !== null && Math.abs(b - v) < 500 ? v - b : null; }).filter(v => v !== null);
     const so = pair(vt, at);
-    log(`${name} EXPORT recorder input: flashes ${vt.length}, beeps ${at.length}, picture minus sound (ms): ${so.map(f1).join(' ')}  median ${f1(med(so))}`);
     // decode the file itself
     let fo = [];
     if (res && res.blob) {
@@ -2570,7 +2588,8 @@ else{if(v<0.05)this.q++;else this.q=0;if(this.q>2400)this.on=false;}}}return tru
           v.play().catch(() => resolve({ list, first }));
         });
         fo = pair(fv.list, fa);
-        log(`${name} EXPORT file (${res.ext}, ${(res.blob.size / 1024) | 0} KB): flashes ${fv.list.length}, beeps ${fa.length}, first frame at ${(fv.first * 1000 || 0).toFixed(0)} ms, picture minus sound (ms): ${fo.map(f1).join(' ')}  median ${f1(med(fo))}`);
+        await playTest(res.blob, name + ' EXPORT');
+        log(`${name} EXPORT file decoded (${res.ext}, ${(res.blob.size / 1024) | 0} KB): flashes ${fv.list.length}, beeps ${fa.length}, first frame at ${(fv.first * 1000 || 0).toFixed(0)} ms, picture minus sound (ms): ${fo.map(f1).join(' ')}  median ${f1(med(fo))}`);
       } catch (e) { log(name + ' EXPORT file decode failed: ' + e.message); }
     }
     return { so, fo };
@@ -2591,6 +2610,7 @@ else{if(v<0.05)this.q++;else this.q=0;if(this.q>2400)this.on=false;}}}return tru
       S.caps = []; S.items = [];
       Object.assign(S.audio, { voice: 1, musicOn: false, dip: false, fade: false });
       await sleep(800);
+      await playTest(clip.blob, 'CALIBRATION: test clip itself');
       const FULL = [[0, 9]], CUTS = [[0.5, 2.8], [3.6, 4.6], [5.2, 8.2]];
       const r = {};
       r.a = await scenario('PREVIEW 1x whole clip', FULL, 1);
