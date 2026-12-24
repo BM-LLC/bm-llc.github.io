@@ -35,8 +35,21 @@
 
   A.attach = function (clip) {
     if (!A.ctx || clip.node || clip.noWA) return;
-    try { clip.node = A.ctx.createMediaElementSource(clip.v); clip.node.connect(A.voice); }
+    try { clip.node = A.ctx.createMediaElementSource(clip.v); clip.gate = A.ctx.createGain(); clip.node.connect(clip.gate); clip.gate.connect(A.voice); }
     catch (e) { clip.noWA = true; }
+  };
+  /* Each clip's sound has its own gate. It closes while the video jumps to a new spot (a cut, a deleted piece, the start)
+     so the old spot is never heard, and opens once the jump has landed. It always opens again within a second. */
+  A.hush = function (clip) {
+    if (!clip) return; clearTimeout(clip.gateT);
+    if (clip.gate && A.ctx) { const g = clip.gate.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(0, n); }
+    else if (clip.v && !clip.v.muted) { clip.v.muted = true; clip.selfMuted = true; }
+    clip.gateT = setTimeout(() => A.open(clip), 1000);
+  };
+  A.open = function (clip) {
+    if (!clip) return; clearTimeout(clip.gateT);
+    if (clip.gate && A.ctx) { const g = clip.gate.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(1, n + 0.015); }
+    if (clip.selfMuted) { clip.v.muted = false; clip.selfMuted = false; }
   };
   A.attachMusic = function (m) {
     if (!A.ctx || m.node) return;

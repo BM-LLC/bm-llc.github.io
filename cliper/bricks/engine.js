@@ -27,12 +27,18 @@
     const loc = ST.locate(E.t), c = loc && loc.kind === 'clip' && clipOf(loc.seg);
     if (c && E.playing) {
       pauseAll(c.v); rate(c.v);
-      try { c.v.currentTime = loc.seg.a + (E.t - loc.start) * S.speed; } catch (e) {}
+      const to = loc.seg.a + (E.t - loc.start) * S.speed, A = QC.audio;
+      if (Math.abs(c.v.currentTime - to) > 0.03 || c.v.paused) {
+        if (A && A.hush) { A.hush(c); c.v.addEventListener('seeked', () => A.open(c), { once: true }); }
+        try { c.v.currentTime = to; } catch (e) { if (A && A.open) A.open(c); }
+        if (!c.v.seeking && A && A.open) setTimeout(() => { if (!c.v.seeking) A.open(c); }, 30);
+      }
       cur = c.v; curSeg = loc.seg;
       const p = c.v.play(); p && p.catch && p.catch(() => {});
     } else if (c) { // paused: scrub the muted twin, latest position only
       pauseAll(); cur = null; curSeg = null;
-      QC.media.scrub(c.sv || c.v, loc.seg.a + (E.t - loc.start) * S.speed);
+      const to = loc.seg.a + (E.t - loc.start) * S.speed;
+      QC.media.scrub(c.sv || c.v, to);
     } else { pauseAll(); cur = null; curSeg = null; }
     syncMusic(true); E.emit();
   };
@@ -41,10 +47,12 @@
     Object.values(QC.media.clips).forEach(c => c.sv && QC.media.prime(c.sv));
     const els = Object.values(QC.media.clips).map(c => c.v);
     if (QC.media.music) els.push(QC.media.music.el);
+    const A = QC.audio, clipOfEl = el => Object.values(QC.media.clips).find(c => c.v === el);
     els.forEach(el => {
       if (el.qcWarm) return; el.qcWarm = true;
+      const c = clipOfEl(el); if (c && A && A.hush) A.hush(c); // started only to unlock it: not heard
       const p = el.play();
-      if (p && p.then) p.then(() => { if (el !== cur || !E.playing) el.pause(); }).catch(() => { el.qcWarm = false; });
+      if (p && p.then) p.then(() => { if (el !== cur || !E.playing) { el.pause(); if (c && A && el !== cur) A.open(c); } }).catch(() => { el.qcWarm = false; if (c && A) A.open(c); });
     });
   };
   E.play = function () {
