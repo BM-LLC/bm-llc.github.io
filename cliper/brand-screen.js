@@ -59,19 +59,19 @@ const ROT = [['title', 'gold'], ['all', 'purple'], ['title', 'purple'], ['end']]
 function preview(play) {
   cancelAnimationFrame(anim);
   const k = steps[si], [piece, pal] = k === 'done' ? ROT[pv % ROT.length] : PREV[k], cv = $('su-cv');
-  const show = t => { paint(cv, draft, piece, pal, t); fitPv(); };
+  const show = t => { paint(cv, k === 'hello' ? B.get('bm') : draft, piece, pal, t); fitPv(); };
   if (!play) return show();
   const t0 = performance.now(); (function f() { const t = (performance.now() - t0) / 1000; show(Math.min(t, 3)); if (t < 3.1) anim = requestAnimationFrame(f); else if (k === 'done' && steps[si] === 'done' && QC.screen() === 'setup') { pv++; anim = requestAnimationFrame(() => preview(true)); } })();
 }
 function fitPv() { const s = $('su-stage'), cv = $('su-cv'), W = s.clientWidth - 16, H = s.clientHeight - 12, r = cv.width / cv.height; if (W <= 0 || H <= 0) return; let w = W, h = w / r; if (h > H) { h = H; w = h * r; } cv.style.width = (w | 0) + 'px'; cv.style.height = (h | 0) + 'px'; }
 const sw = (list, cur, key) => list.map(c => `<button class="swc${String(cur).toLowerCase() === c ? ' on' : ''}" data-${key}="${c}" style="background:${c}" aria-label="${c}"></button>`).join('') +
-  `<label class="swc pick" aria-label="Pick a color"><input type="color" data-cpick="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#c9a84c'}"></label>`;
+  `<label class="swc pick${list.includes(String(cur).toLowerCase()) ? '' : ' on'}" aria-label="Pick a color"><input type="color" data-cpick="${key}" value="${/^#[0-9a-f]{6}$/i.test(cur) ? cur : '#c9a84c'}"></label>`;
 function step() {
   const k = steps[si], b = draft, body = $('su-body');
   $('su-dots').innerHTML = steps.map((s, i) => `<i class="${i === si ? 'on' : i < si ? 'done' : ''}"></i>`).join('');
   $('su-skip').style.visibility = mode === 'first' ? 'visible' : 'hidden';
   $('su-next').textContent = k === 'done' ? (mode === 'first' ? 'Start' : 'Save') : 'Next';
-  $('su-next').style.display = k === 'hello' || k === 'style' ? 'none' : '';
+  $('su-next').parentNode.style.display = k === 'hello' || k === 'style' ? 'none' : '';
   $('su-title').textContent = mode === 'edit' ? (b.name || 'Brand') : 'Your brand';
   let h = '';
   if (k === 'hello') h = `<h2 class="su-h">Set up your brand</h2>
@@ -90,7 +90,7 @@ function step() {
   if (k === 'color') h = `<h3 class="su-l">Main</h3><div class="wrap">${sw(B.SWATCH, b.main, 'cmain')}</div>
     <h3 class="su-l">Second</h3><div class="wrap">${sw(B.SWATCH, b.second, 'csecond')}</div>
     <h3 class="su-l">Background</h3><div class="wrap">${sw(B.DARKS, b.dark, 'cdark')}</div>`;
-  if (k === 'font') h = `<div class="ftg">${Object.entries(B.FONTS).map(([id, f]) => `<button class="ft${b.font === id ? ' on' : ''}" data-font="${id}"><span style="font:${f[2]} 24px/1.1 ${f[1]}">${esc(b.name || 'Aa Bb')}</span><small>${f[0]}</small></button>`).join('')}</div>`;
+  if (k === 'font') h = `<div class="ftg">${Object.entries(B.FONTS).map(([id, f]) => `<button class="ft${b.font === id ? ' on' : ''}" data-font="${id}"><span style="${esc(`font:${f[2]} 24px/1.1 ${f[1]}`)}">${esc(b.name || 'Aa Bb')}</span><small>${f[0]}</small></button>`).join('')}</div>`;
   if (k === 'contact') h = `<div class="r2"><input id="su-phone" maxlength="30" inputmode="tel" placeholder="Phone" value="${esc(b.phone)}"></div>
     <div class="r2"><input id="su-site" maxlength="60" inputmode="url" placeholder="Website" value="${esc(b.site)}"></div><p class="hint">For the end card. Both optional.</p>`;
   if (k === 'done') h = `<h2 class="su-h">${esc(b.name || 'Your brand')}</h2>${mode === 'edit' && b.id === B.useId() ? '' : `<button class="srow" data-usetoggle="1"><span class="sw${draft._use !== false ? ' on' : ''}"></span>Use for new projects</button>`}<p class="hint">Change it any time in Branding.</p>`;

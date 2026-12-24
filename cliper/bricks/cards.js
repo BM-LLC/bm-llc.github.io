@@ -17,7 +17,7 @@
   let GOLD = '#c9a84c', GOLD2 = '#e6c875', DGOLD = '#8a6d24', VIOLET = '#7a5ce0', INK = '#0b0a0f';
   const CREAM = '#fbf8f0';
   let GL = '201,168,76', GL2 = '230,200,117', PURP1 = '#4b2a7a', PURP2 = '#120a1e', PGLOW = '#9b7bff', PLUMA = 'rgba(42,22,64,.92)',
-    ONG = '#140f02', TDARK = '#1a1405', TMID = '#5b4a1a', FW = '700', BR = null;
+    ONG = '#140f02', TDARK = '#1a1405', TMID = '#5b4a1a', GOLDL = '#c9a84c', FW = '700', BR = null;
   const SIZES = { '916': [1080, 1920], '169': [1920, 1080], '45': [1080, 1350], '11': [1080, 1080] };
   let STUDIO = { name: 'Barrington Music', phone: '401-247-0008', site: 'barringtonmusicri.com', llc: 'Barrington Music LLC', addr: '33 Kent St STE G · Barrington, RI', tagline: 'Fostering Talent & Potential' };
   const CIN0 = F.cin;
@@ -30,12 +30,13 @@
     const f = QB.font(b); F.cin = b.id === 'bm' ? CIN0 : f[1]; FW = b.id === 'bm' ? '700' : f[2];
     if (b.id === 'bm') {
       GOLD = '#c9a84c'; GOLD2 = '#e6c875'; DGOLD = '#8a6d24'; VIOLET = '#7a5ce0'; INK = '#0b0a0f'; GL = '201,168,76'; GL2 = '230,200,117';
-      PURP1 = '#4b2a7a'; PURP2 = '#120a1e'; PGLOW = '#9b7bff'; PLUMA = 'rgba(42,22,64,.92)'; ONG = '#140f02'; TDARK = '#1a1405'; TMID = '#5b4a1a'; return;
+      PURP1 = '#4b2a7a'; PURP2 = '#120a1e'; PGLOW = '#9b7bff'; PLUMA = 'rgba(42,22,64,.92)'; ONG = '#140f02'; TDARK = '#1a1405'; TMID = '#5b4a1a'; GOLDL = GOLD; return;
     }
     const m = QB.mix, rgb = h => QB.rgba(h, 1).slice(5, -3);
     GOLD = b.main; GOLD2 = m(b.main, '#ffffff', 0.35); DGOLD = m(b.main, '#000000', 0.45); VIOLET = b.second; INK = b.dark;
     GL = rgb(GOLD); GL2 = rgb(GOLD2); PURP1 = m(b.second, '#000000', 0.45); PURP2 = m(b.second, '#000000', 0.86); PGLOW = m(b.second, '#ffffff', 0.3);
     PLUMA = QB.rgba(m(b.second, '#000000', 0.72), 0.92); ONG = QB.onColor(GOLD); TDARK = m(GOLD, '#000000', 0.85); TMID = m(GOLD, '#000000', 0.6);
+    GOLDL = QB.onColor(GOLD) === '#140f02' ? m(GOLD, '#000000', 0.42) : GOLD; // main color dark enough to read on a light card
   }
 
   const clamp = (v, a = 0, b = 1) => Math.max(a, Math.min(b, v));
@@ -164,7 +165,7 @@
     // gold caps line with rules
     const cap = (d.tag || STUDIO.name || '').toUpperCase();
     x.globalAlpha = ease((t - 0.3) / 0.5);
-    x.font = `700 ${4.6 * u}px ${F.din}`; sp(x, 1 * u); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = GOLD;
+    x.font = `700 ${4.6 * u}px ${F.din}`; sp(x, 1 * u); x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = light ? GOLDL : GOLD;
     const cw = x.measureText(cap).width, ry = cy + 1.5 * u, rl = 8 * u * ease((t - 0.3) / 0.6);
     x.fillText(cap, W / 2, ry); sp(x, 0);
     x.fillRect(W / 2 - cw / 2 - 2 * u - rl, ry - 0.15 * u, rl, 0.3 * u); x.fillRect(W / 2 + cw / 2 + 2 * u, ry - 0.15 * u, rl, 0.3 * u);
