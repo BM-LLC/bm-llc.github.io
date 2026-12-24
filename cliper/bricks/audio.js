@@ -11,6 +11,7 @@
     if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
     const c = A.ctx = new AC();
+    c.onstatechange = () => { if (c.state !== 'running' && c.state !== 'closed') A.kick(); };
     A.master = c.createGain(); A.master.connect(c.destination);
     A.rec = c.createMediaStreamDestination ? c.createMediaStreamDestination() : null;
     if (A.rec) A.master.connect(A.rec);
@@ -23,6 +24,14 @@
     if (QC.media.music) A.attachMusic(QC.media.music);
     c.resume().catch(() => {});
   };
+
+  // Browsers can pause the sound engine (tab switch, new headphones, another app). Start it again on any tap or key
+  // and when the page comes back, so clips never play silent.
+  A.kick = function () { const c = A.ctx; if (c && c.state !== 'running' && c.state !== 'closed') { const p = c.resume(); p && p.catch && p.catch(() => {}); } };
+  A.running = () => !A.ctx || A.ctx.state === 'running';
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, () => A.kick(), true));
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) A.kick(); });
+  window.addEventListener('focus', () => A.kick());
 
   A.attach = function (clip) {
     if (!A.ctx || clip.node || clip.noWA) return;

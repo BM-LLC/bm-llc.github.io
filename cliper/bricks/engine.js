@@ -70,8 +70,15 @@
     }
     if (m.el.paused) { const p = m.el.play(); p && p.catch && p.catch(() => {}); }
   }
+  let quietSince = 0, told = false;
+  function soundCheck() { // sound engine stopped while a clip plays: try to start it, and say how if it can't
+    const A = QC.audio; if (!A || A.running()) { quietSince = 0; return; }
+    A.kick(); const now = performance.now(); if (!quietSince) quietSince = now;
+    if (!told && now - quietSince > 1200 && QC.toast) { told = true; QC.toast('No sound? Tap anywhere'); }
+  }
   function step(dt) {
-    if (!E.playing) return;
+    if (!E.playing) { quietSince = 0; return; }
+    soundCheck();
     const total = ST.total(), loc = ST.locate(E.t);
     if (loc && loc.kind === 'clip') {
       const c = clipOf(loc.seg), L = ST.segLen(loc.seg);

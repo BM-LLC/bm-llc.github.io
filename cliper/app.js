@@ -374,7 +374,7 @@ function sheet(k, keep) {
       <div class="wrap"><button class="chip on" id="mpick"><svg class="i"><use href="#i-music"/></svg>${m ? esc(m.name) : 'Pick a song'}</button></div>
       ${sw('musicOn', S.audio.musicOn, 'Music')}${sw('dip', S.audio.dip, 'Dip under talking')}${sw('fade', S.audio.fade, 'Fade at the end')}
       <div class="sl">Music<input type="range" id="mvol" min="0" max="1" step="0.05" value="${S.audio.music}"></div>
-      <div class="sl">Voice<input type="range" id="vvol" min="0" max="1.5" step="0.05" value="${S.audio.voice}"></div>
+      <div class="sl"><span id="vlab">${S.audio.voice > 0 ? 'Voice' : 'Voice off'}</span><input type="range" id="vvol" min="0" max="1.5" step="0.05" value="${S.audio.voice}"></div>
       <div class="sl">Sync<input type="range" id="syncms" min="0" max="400" step="10" value="${E.syncMs ? E.syncMs() : 0}"><button class="q" data-tip="sync">?</button></div>`;
   }
   if (k === 'speed') h += `<h3>Speed<span class="sp"></span><button class="q" data-tip="speed">?</button></h3><div class="wrap">${[0.5, 0.75, 1, 1.05, 1.06, 1.08, 1.25, 1.5].map(v => `<button class="chip${S.speed === v ? ' on' : ''}" data-spd="${v}">${v}x</button>`).join('')}</div>`;
@@ -437,7 +437,7 @@ $('sheet').addEventListener('input', e => {
   if (el.dataset.capt) { const c = S.caps.find(x => x.id === el.dataset.capt); if (c) { c.text = el.value; tl(); } }
   if (el.id && el.id.startsWith('b-') && el.id.slice(2) in S && typeof S[el.id.slice(2)] === 'string') S[el.id.slice(2)] = el.value;
   if (el.id === 'b-tag') S.tag = el.value; if (el.id === 'b-title') S.title = el.value; if (el.id === 'b-line2') S.line2 = el.value;
-  if (el.id === 'mvol') S.audio.music = +el.value; if (el.id === 'vvol') S.audio.voice = +el.value; if (el.id === 'syncms' && E.setSyncMs) E.setSyncMs(+el.value);
+  if (el.id === 'mvol') S.audio.music = +el.value; if (el.id === 'vvol') { S.audio.voice = +el.value; const vl = $('vlab'); if (vl) vl.textContent = S.audio.voice > 0 ? 'Voice' : 'Voice off'; } if (el.id === 'syncms' && E.setSyncMs) E.setSyncMs(+el.value);
 });
 $('sheet').addEventListener('change', e => { if ((e.target.id || '').startsWith('b-') || ['txin', 'itsz'].includes(e.target.id) || e.target.dataset.capt) { ST.commit(); ST.emit(); } });
 $('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'txin' && $('txadd')) $('txadd').click(); });

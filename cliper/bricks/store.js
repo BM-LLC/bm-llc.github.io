@@ -31,7 +31,7 @@
       if (id === 'blank') { // plain project: no branding until you turn it on
         Object.assign(S, { tpl: 'blank', brand: bid, shape: '916', pal: 'gold', title: '', line2: '', tag: '', capStyle: 'pop', showLine2: false, look: false,
           parts: { title: 0, end: 0, tag: 0, strip: 0, cap: 1, mark: 0, letter: 0, count: 0 } });
-        if (!keepCuts) { S.segs = []; S.caps = []; S.items = []; undo = []; redo = []; }
+        if (!keepCuts) { S.segs = []; S.caps = []; S.items = []; S.audio = { ...DEF_AUDIO }; undo = []; redo = []; }
         return;
       }
       const d = QC.templates.find(t => t.id === id), w = words()[id] || {};
@@ -41,7 +41,7 @@
         capStyle: w.capStyle || d.capStyle, showLine2: !!d.showLine2, look: id === 'bio',
         ...['port', 'day', 'portLine', 'year', 'nyePlace', 'endText', 'endLine'].reduce((o, k) => (o[k] = w[k] ?? d[k] ?? '', o), {}), titleKind: 'title',
         parts: { title: has('title') ? 1 : 0, end: 1, tag: has('tag') && !!fill(w.tag ?? d.tag) ? 1 : 0, strip: has('strip') ? 1 : 0, cap: has('cap') ? 1 : 0, mark: d.mark ? 1 : 0, letter: has('letter') ? 1 : 0, count: has('count') ? 1 : 0 } });
-      if (!keepCuts) { S.segs = []; S.caps = []; S.items = []; undo = []; redo = []; }
+      if (!keepCuts) { S.segs = []; S.caps = []; S.items = []; S.audio = { ...DEF_AUDIO }; undo = []; redo = []; }
     },
     segLen: s => (s.b - s.a) / S.speed,
     titleLen: () => (S.parts.title && S.segs.length ? TITLE : 0),
