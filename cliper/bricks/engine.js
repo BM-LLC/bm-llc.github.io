@@ -5,13 +5,13 @@
   const QC = window.QC = window.QC || {};
   const ST = QC.store, S = ST.S, C = QC.cards;
   const E = QC.engine = { t: 0, playing: false, exporting: false, expScale: 1, onEnd: null, boxes: [], sel: null };
-  let cv, x, cur = null, curSeg = null, last = performance.now();
+  let cv, x, cvx, cur = null, curSeg = null, last = performance.now();
   const tiny = document.createElement('canvas'), tx = tiny.getContext('2d');
   const subs = new Set();
   E.on = f => subs.add(f);
   E.emit = () => subs.forEach(f => f());
 
-  E.mount = function (canvas) { cv = canvas; x = cv.getContext('2d'); E.resize(); requestAnimationFrame(loop); };
+  E.mount = function (canvas) { cv = canvas; cvx = x = cv.getContext('2d'); E.resize(); requestAnimationFrame(loop); };
   E.size = () => C.SIZES[S.shape] || C.SIZES['916'];
   E.resize = function () {
     const [w, h] = E.size(), k = E.exporting ? E.expScale : 0.5;
@@ -62,8 +62,12 @@
     const m = QC.media.music;
     if (!m) return;
     if (!E.playing || !S.audio.musicOn) { if (!m.el.paused) m.el.pause(); return; }
-    const want = E.t % m.dur;
-    if (force || Math.abs(m.el.currentTime - want) > 0.35) { try { m.el.currentTime = want; } catch (e) {} }
+    const want = E.t % m.dur, off = m.el.currentTime - want; // + means the song is ahead of the picture
+    if (force || Math.abs(off) > 0.15) { try { m.el.currentTime = want; m.el.playbackRate = 1; } catch (e) {} }
+    else { // small drift: lean the song's speed a touch until it lines up again, no audible jump
+      const r = Math.abs(off) < 0.025 ? 1 : off > 0 ? 0.96 : 1.04;
+      try { if (m.el.playbackRate !== r) { m.el.preservesPitch = true; m.el.playbackRate = r; } } catch (e) {}
+    }
     if (m.el.paused) { const p = m.el.play(); p && p.catch && p.catch(() => {}); }
   }
   function step(dt) {
@@ -147,8 +151,11 @@
     if (P.mark) C.mark(x, o);
   }
   function draw() {
-    E.resize();
-    const W = cv.width, H = cv.height;
+    const W = x.canvas.width, H = x.canvas.height;
+    if (E.playing && S.segs.length) { // the playing video is jumping to a new spot: keep the last picture, no stale frame
+      const l0 = ST.locate(Math.min(E.t, ST.total() - 1e-3)), c0 = l0 && l0.kind === 'clip' && clipOf(l0.seg);
+      if (c0 && (c0.v.seeking || c0.v.readyState < 2) && E.hasFrame) return false;
+    }
     x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.globalCompositeOperation = 'source-over';
     x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
     if (!S.segs.length) { E.boxes = []; return; }
@@ -166,16 +173,53 @@
         else if (sv && sv.readyState >= 2 && !(sv.qcBusy && v.readyState >= 2 && Math.abs(v.currentTime - want) < Math.abs(sv.currentTime - want))) src = sv;
         else src = v;
       }
+      if (E.playing) src = c && c.v.readyState >= 2 ? c.v : null; // while playing, always the playing video
       if (src && src.readyState >= 2) { drawVideo(c, loc.seg, W, H, src); if (S.look) grade(W, H); }
       overlays(W, H, t);
     }
     if (QC.audio) QC.audio.update(E.t, ST.total(), !!(loc && loc.kind !== 'clip'));
+    return true;
   }
-  E.draw = draw;
+  E.draw = () => { const k = x; x = cvx; E.resize(); const r = draw(); x = k; E.hasFrame = true; return r; };
+
+  /* Sound and picture in step. Clip sound goes through the device's audio output, which plays it a little
+     late (a few hundredths of a second on speakers, much more on Bluetooth). So while playing, the picture
+     is held back by that same delay. Export records before the speakers, so it gets no delay. */
+  const SYNC_KEY = 'qc.syncms';
+  E.syncMs = () => { try { return +localStorage.getItem(SYNC_KEY) || 0; } catch (e) { return 0; } };
+  E.setSyncMs = v => { try { localStorage.setItem(SYNC_KEY, String(Math.round(v))); } catch (e) {} };
+  E.outLatency = () => { const c = QC.audio && QC.audio.ctx; if (!c) return 0; return Math.max(0, Math.min(0.6, (c.outputLatency || 0) + (c.baseLatency || 0))); };
+  // the drawn picture already trails the playing video by about this much, so only hold back the rest
+  E.autoLatency = () => Math.max(0, E.outLatency() - 0.045);
+  E.delay = () => (E.playing && !E.exporting ? Math.max(0, Math.min(0.8, E.autoLatency() + E.syncMs() / 1000)) : 0);
+  let ring = [], pool = [];
+  const takeCanvas = () => { const f = pool.pop() || document.createElement('canvas'); if (f.width !== cv.width || f.height !== cv.height) { f.width = cv.width; f.height = cv.height; } return f; };
+  function flushRing() { ring.forEach(r => pool.push(r.f)); ring = []; }
+  function present(at) {
+    let k = -1; for (let i = 0; i < ring.length; i++) if (ring[i].t <= at) k = i;
+    if (k < 0) k = 0; // just started: show the oldest frame we have
+    const r = ring[k]; if (!r) return;
+    cvx.setTransform(1, 0, 0, 1, 0, 0); cvx.globalAlpha = 1; cvx.globalCompositeOperation = 'copy'; cvx.drawImage(r.f, 0, 0); cvx.globalCompositeOperation = 'source-over';
+    for (let i = 0; i < k; i++) pool.push(ring[i].f);
+    ring = ring.slice(k); if (pool.length > 60) pool.length = 60;
+  }
+  function frame(now) {
+    E.resize();
+    const L = E.delay();
+    if (L > 0.008) {
+      const f = takeCanvas(); x = f.getContext('2d');
+      if (draw() === false && ring.length) pool.push(f); else ring.push({ t: now, f });
+      x = cvx; present(now - L * 1000);
+    } else {
+      if (ring.length) flushRing();
+      x = cvx; draw();
+    }
+    E.hasFrame = true;
+  }
   E.hit = (px, py) => { for (let i = E.boxes.length - 1; i >= 0; i--) { const b = E.boxes[i].b; if (px >= b[0] - 10 && px <= b[2] + 10 && py >= b[1] - 10 && py <= b[3] + 10) return E.boxes[i]; } return null; };
   function loop(now) {
     const dt = Math.min(0.1, (now - last) / 1000); last = now;
-    step(dt); draw();
+    step(dt); frame(now);
     requestAnimationFrame(loop);
   }
 })();

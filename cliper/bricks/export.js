@@ -31,6 +31,12 @@
     catch (e) { E.exporting = false; E.resize(); throw new Error('locked'); }
     const tracks = vs.getVideoTracks().slice();
     if (QC.audio && QC.audio.rec) tracks.push(...QC.audio.rec.stream.getAudioTracks());
+    // the video's picture is timed to when its sound reaches the speakers, but the recorder takes the sound
+    // before the speakers, so the sound goes in a little late to match the picture
+    const A = QC.audio, lag = A && A.rec && A.ctx.createDelay ? Math.min(0.4, E.outLatency() + 0.05) : 0;
+    let dly = null;
+    if (lag) { try { dly = A.ctx.createDelay(1); dly.delayTime.value = lag; A.master.disconnect(A.rec); A.master.connect(dly); dly.connect(A.rec); } catch (e) { dly = null; } }
+    const unDelay = () => { if (dly) { try { A.master.disconnect(dly); dly.disconnect(); A.master.connect(A.rec); } catch (e) {} dly = null; } };
     const rec = new MediaRecorder(new MediaStream(tracks), {
       mimeType: mm.m, videoBitsPerSecond: scale >= 1 ? 10e6 : 5e6, audioBitsPerSecond: 160000
     });
@@ -46,10 +52,11 @@
     const iv = setInterval(() => onProg(Math.min(1, E.t / total)), 200);
     await done;
     clearInterval(iv); E.onEnd = null;
-    await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 250 + lag * 1000));
     const stopped = new Promise(r => { rec.onstop = r; });
     try { rec.stop(); } catch (e) {}
     await stopped;
+    unDelay();
     vs.getVideoTracks().forEach(t => t.stop());
     E.exporting = false; E.resize(); E.seek(0);
     if (cancelled) return null;
