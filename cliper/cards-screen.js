@@ -7,8 +7,9 @@ const SHAPES = [['916', '9:16'], ['169', '16:9'], ['45', '4:5'], ['11', '1:1']];
 const CAPS_BM = [['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']], CAPS_ANY = [['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
 let CAPS = CAPS_BM;
 const KEY = 'qc-templates-v1';
-let st = { tpl: 'wise', piece: 'title', E: {} };
+let st = { tpl: TM.wise ? 'wise' : T[0].id, piece: 'title', E: {} };
 try { const s = JSON.parse(localStorage.getItem(KEY) || 'null'); if (s && s.E) st = s; } catch (e) {}
+if (!TM[st.tpl]) st.tpl = T[0].id; if (!TM[st.tpl].pieces.includes(st.piece)) st.piece = TM[st.tpl].pieces[0];
 const persist = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} };
 function cur() { const d = TM[st.tpl], e = st.E[d.id] = st.E[d.id] || {}, QB = QC.brand, b = QB.inUse(), f = v => QB.fill(v, b); return { ...d, ...e, brand: b.id, tag: f(e.tag ?? d.tag), line2: f(e.line2 ?? d.line2), title: f(e.title ?? d.title), parts: d.parts, pieces: d.pieces, shape: e.shape || d.shape, pal: e.pal || d.pal, bg: e.bg || 'clear', capWord: 1, count: 1 }; }
 const setE = (k, v) => { (st.E[st.tpl] = st.E[st.tpl] || {})[k] = v; persist(); };

@@ -12,7 +12,10 @@
     avn: '"Avenir Next","Nunito Sans",system-ui,sans-serif',
     cin: 'Cinzel,Georgia,serif',
     script: 'Pacifico,"Brush Script MT",cursive',
-    geo: 'Georgia,"Times New Roman",serif'
+    geo: 'Georgia,"Times New Roman",serif',
+    hel: '"Helvetica Neue",Helvetica,Arial,sans-serif',
+    mono: '"Courier New",Courier,ui-monospace,monospace',
+    sans: '"Avenir Next","Helvetica Neue","Nunito Sans",system-ui,sans-serif'
   };
   let GOLD = '#c9a84c', GOLD2 = '#e6c875', DGOLD = '#8a6d24', VIOLET = '#7a5ce0', INK = '#0b0a0f';
   const CREAM = '#fbf8f0';
@@ -74,6 +77,11 @@
     x.save(); if (glow) { x.shadowColor = `rgba(${GL2},${glow})`; x.shadowBlur = d * 0.35; }
     x.drawImage(l, cx - w / 2, cy - h / 2, w, h); x.restore();
   }
+  // gold logo turning like a coin (the animated gold logo on the Final Cut end cards)
+  function spinLogo(x, cx, cy, d, t, glow) {
+    const k = Math.cos(t * 1.6); x.save(); x.translate(cx, cy); x.scale(Math.abs(k) < 0.06 ? 0.06 : Math.abs(k), 1); drawLogo(x, 0, 0, d, glow); x.restore();
+  }
+  const first = n => String(n || '').trim().split(/\s+/)[0] || '';
   function border(x, W, H, u, a = 1) {
     x.save(); x.globalAlpha *= a; x.strokeStyle = GOLD; x.lineWidth = Math.max(2, 0.35 * u);
     const m = 3 * u; rr(x, m, m, W - 2 * m, H - 2 * m, u); x.stroke(); x.restore();
@@ -184,6 +192,8 @@
   }
   function end(x, o) {
     if (o.pal === 'trip') return tripEnd(x, o);
+    if (o.d.endKind === 'book' || o.d.endKind === 'phone') return fcEnd(x, o);
+    if (o.d.endKind === 'social') return socialEnd(x, o);
     const { W, H, u, pal, t } = o;
     cardBg(x, W, H, pal === 'purple' ? 'purple' : 'ink', false); border(x, W, H, u, ease(t / 0.6));
     const pulse = 0.35 + 0.35 * (0.5 + 0.5 * Math.sin(t * 2.6));
@@ -199,10 +209,11 @@
   function tag(x, o) {
     const { W, H, u, wide, pal, d, t } = o; if (!d.tag) return;
     x.save(); x.globalAlpha = ease(t / 0.5);
-    x.font = `700 ${8 * u}px ${F.din}`; sp(x, 0.5 * u); x.textBaseline = 'top';
+    x.font = `700 ${8 * u}px ${F.din}`; sp(x, 0); x.textBaseline = 'top'; // Final Cut: DIN Condensed Bold, tracking 0
     x.textAlign = wide ? 'left' : 'center';
     const X = wide ? 4 * W / 100 : W / 2, Y = wide ? 5 * H / 100 : 5.5 * H / 100;
     const glow = pal === 'purple' ? [PGLOW, '#ffffff'] : pal === 'trip' ? ['rgba(255,122,89,.95)', '#ffffff'] : [`rgba(${GL},.95)`, GOLD2];
+    if (pal !== 'trip' && pal !== 'purple') { x.fillStyle = DGOLD; x.fillText(d.tag, X + 0.35 * u, Y + 0.35 * u); } // Basic 3D depth
     x.fillStyle = glow[1];
     x.shadowColor = glow[0]; x.shadowBlur = 3.5 * u; x.fillText(d.tag, X, Y);
     x.shadowBlur = 1.4 * u; x.fillText(d.tag, X, Y);
@@ -223,6 +234,7 @@
       fit(x, l1, `400 #px ${F.script}`, 6.4 * u, W - 14 * u); x.fillStyle = '#fff'; x.fillText(l1, X + 3 * u, by - 2.8 * u);
       x.restore(); return;
     }
+    if (d.ltStyle === 'name') return nameStrip(x, o);
     const slide = (1 - ease(t / 0.5)) * -40 * u;
     x.save(); x.globalAlpha = ease(t / 0.4); x.translate(slide, 0);
     const X = 5 * u, by = H - (wide ? 12 : 16) * H / 100, b = 12 * u;
@@ -297,7 +309,125 @@
     const s = 11 * o.u * (scale || 1); x.save(); x.font = `${s}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`;
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(ch, cx, cy); x.restore(); return [cx - s * 0.6, cy - s * 0.6, cx + s * 0.6, cy + s * 0.6];
   }
-  function mark(x, o) { const { W, H, u, wide } = o; x.save(); x.globalAlpha = 0.75; drawLogo(x, W - 3 * W / 100 - 4.5 * u, wide ? 4 * H / 100 + 4.5 * u : H - 3 * H / 100 - 4.5 * u, 9 * u, 0); x.restore(); }
+  function mark(x, o) {
+    const { W, H, u, wide, d, t } = o;
+    if (d.markStyle === 'bio' || d.markStyle === 'faint') { // Final Cut: logo bottom-left, 30% wide (bio) or faint (lessons), fades in
+      const big = d.markStyle === 'bio', s = (big ? (wide ? 20 : 30) : (wide ? 12 : 16)) * (wide ? H : W) / 100, a = (big ? 0.9 : 0.3) * ease((o.video ? t : 9) / 1);
+      const right = !big || wide; // the bio logo sits bottom left on a vertical video; elsewhere it moves right, clear of the name strip
+      x.save(); x.globalAlpha = a; drawLogo(x, right ? W - 3 * W / 100 - s / 2 : 3 * W / 100 + s / 2, H - 3 * H / 100 - s / 2, s, 0); x.restore(); return;
+    }
+    x.save(); x.globalAlpha = 0.75; drawLogo(x, W - 3 * W / 100 - 4.5 * u, wide ? 4 * H / 100 + 4.5 * u : H - 3 * H / 100 - 4.5 * u, 9 * u, 0); x.restore(); }
+  /* Final Cut "Lower Third 3D" for bios and performances: name in caps, Avenir Next Heavy, white with a drop shadow,
+     smaller second line in a bar under it. Eases in over 1.5 s like the Final Cut title. */
+  function nameStrip(x, o) {
+    const { W, H, u, wide, d, t } = o, a = ease(t / 1.5);
+    const name = (d.title || '').toUpperCase(), sub = (d.line2 || '').toUpperCase();
+    const X = 6 * W / 100, maxW = W * (wide ? 0.6 : 0.86), base = H * (wide ? 0.78 : 0.62);
+    x.save(); x.globalAlpha = a; x.translate((1 - a) * -6 * u, 0); x.textAlign = 'left'; x.textBaseline = 'alphabetic';
+    const s1 = fit(x, name, `900 #px ${F.avn}`, (wide ? 6 : 5.4) * u, maxW); const w1 = x.measureText(name).width;
+    let w2 = 0, s2 = 0;
+    if (sub) { s2 = fit(x, sub, `800 #px ${F.avn}`, (wide ? 3.2 : 2.9) * u, maxW - 3 * u); w2 = x.measureText(sub).width; }
+    const y1 = base, bh = s2 * 1.75, by = y1 + s1 * 0.32;
+    if (sub) { // the bar
+      x.fillStyle = GOLD; rr(x, X - 1.2 * u, by, Math.max(w2 + 3.4 * u, w1 * 0.55), bh, 0.5 * u); x.fill();
+      x.fillStyle = 'rgba(0,0,0,.28)'; x.fillRect(X - 1.2 * u, by + bh - 0.35 * u, Math.max(w2 + 3.4 * u, w1 * 0.55), 0.35 * u);
+      x.font = `800 ${s2}px ${F.avn}`; x.fillStyle = ONG; x.fillText(sub, X + 0.5 * u, by + bh * 0.7);
+    }
+    x.font = `900 ${s1}px ${F.avn}`;
+    x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(name, X + 0.5 * u, y1 + 0.5 * u); // 3D depth
+    x.shadowColor = '#000'; x.shadowBlur = 0.6 * u; x.shadowOffsetX = 0.35 * u; x.shadowOffsetY = 0.35 * u; // drop shadow down-right
+    x.fillStyle = '#fff'; x.fillText(name, X, y1);
+    x.restore();
+  }
+  /* Final Cut end cards: the gold logo turning on black, then the lines under it.
+     book: "Book a lesson with …" (Helvetica Neue Bold, white) and the booking link (Helvetica Neue Medium, gold).
+     phone: phone number and site in Avenir Next Heavy. */
+  function fcEnd(x, o) {
+    const { W, H, u, wide, d, t } = o;
+    const g = x.createRadialGradient(W / 2, H * 0.42, 0, W / 2, H * 0.42, Math.max(W, H) * 0.7); g.addColorStop(0, '#14110a'); g.addColorStop(1, '#000'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const book = d.endKind === 'book', ls = wide ? H * 0.5 : W * 0.62, cy = H * (wide ? 0.4 : 0.42);
+    x.globalAlpha = ease(t / 0.6); spinLogo(x, W / 2, cy, ls, o.video ? t : 0, 0.45);
+    x.globalAlpha = ease((t - 0.5) / 0.5); x.textAlign = 'center'; x.textBaseline = 'middle';
+    const ty = H * (wide ? 0.8 : 0.78), maxW = W * 0.9;
+    if (book) {
+      const l1 = d.endText || ('Book a lesson with ' + first(d.title)).trim(), site = STUDIO.site ? STUDIO.site + (BR && BR.id === 'bm' ? '/bookonline' : '') : '', l2 = d.endLine || site;
+      const s1 = fit(x, l1, `700 #px ${F.hel}`, (wide ? 5.4 : 6.2) * u, maxW); x.fillStyle = '#fff'; x.fillText(l1, W / 2, ty);
+      if (l2) { fit(x, l2, `500 #px ${F.hel}`, (wide ? 3.9 : 4.4) * u, maxW); x.fillStyle = BR && BR.id === 'bm' ? '#dbb86b' : GOLD2; x.fillText(l2, W / 2, ty + s1 * 1.05); }
+    } else {
+      const l1 = STUDIO.phone || STUDIO.name, l2 = STUDIO.site || STUDIO.tagline;
+      const s1 = fit(x, l1 || '', `900 #px ${F.avn}`, (wide ? 5.6 : 6.4) * u, maxW); x.fillStyle = '#fff'; x.fillText(l1 || '', W / 2, ty);
+      if (l2) { fit(x, l2, `900 #px ${F.avn}`, (wide ? 4 : 4.6) * u, maxW); x.fillStyle = GOLD2; x.fillText(l2, W / 2, ty + s1 * 1.05); }
+    }
+    x.globalAlpha = 1;
+  }
+  // intro bumper (bio): the gold logo turning in on black
+  function intro(x, o) {
+    const { W, H, wide, t } = o; x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+    const s = (wide ? H * 0.55 : W * 0.66) * (0.7 + 0.3 * ease(t / 1.2));
+    x.globalAlpha = ease(t / 0.8) * (o.video ? 1 - clamp((t - 2) / 0.5) : 1); spinLogo(x, W / 2, H / 2, s, o.video ? t * 1.3 : 0, 0.5); x.globalAlpha = 1;
+  }
+  // bloopers label on the last piece of a performance
+  function bloop(x, o) {
+    const { W, H, u, t, d } = o, txt = (d.bloopText || 'BLOOPERS').toUpperCase();
+    x.save(); x.globalAlpha = ease(t / 0.4); x.font = `700 ${7 * u}px ${F.din}`; x.textAlign = 'center'; x.textBaseline = 'top';
+    x.fillStyle = DGOLD; x.fillText(txt, W / 2 + 0.3 * u, 6 * H / 100 + 0.3 * u);
+    x.fillStyle = GOLD2; x.shadowColor = `rgba(${GL},.95)`; x.shadowBlur = 3 * u; x.fillText(txt, W / 2, 6 * H / 100); x.shadowBlur = 0; x.fillText(txt, W / 2, 6 * H / 100);
+    x.restore();
+  }
+  /* Socials: headline pieces for short vertical videos. One look per template, all editable words,
+     colors from the brand in use. Works in any shape. */
+  function head(x, o) {
+    const { W, H, u, wide, d, t } = o, look = d.look2 || 'hook', txt = d.title || '', sub = d.line2 || '';
+    if (!txt && !sub) return;
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
+    const a = ease(t / 0.35); x.globalAlpha = a;
+    if (look === 'hook') { // big bold words up top, thick outline, one word in the brand color
+      const words = txt.split(/\s+/).filter(Boolean), hi = Math.max(0, Math.min(words.length - 1, d.hiWord == null ? words.length - 1 : d.hiWord));
+      const size = (wide ? 7.5 : 9) * u * (0.92 + 0.08 * a), maxW = W * 0.88; x.font = `900 ${size}px ${F.sans}`; x.lineJoin = 'round';
+      const lines = []; let cur = [];
+      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
+      if (cur.length) lines.push(cur);
+      const lh = size * 1.08, top = H * (wide ? 0.16 : 0.15);
+      lines.forEach((ln, li) => {
+        const gap = size * 0.25, ws = ln.map(c => x.measureText(c.w.toUpperCase()).width), tot = ws.reduce((p, q) => p + q, 0) + gap * (ln.length - 1);
+        let X = W / 2 - tot / 2; const Y = top + li * lh;
+        ln.forEach((c, k) => { const w = c.w.toUpperCase(); x.textAlign = 'left';
+          x.lineWidth = size * 0.16; x.strokeStyle = '#000'; x.strokeText(w, X, Y);
+          x.fillStyle = c.i === hi ? GOLD : '#fff'; x.fillText(w, X, Y); X += ws[k] + gap; });
+      });
+      if (sub) { x.textAlign = 'center'; fit(x, sub, `800 #px ${F.sans}`, 3.6 * u, maxW); x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText(sub, W / 2, top + lines.length * lh + 1 * u); }
+    } else if (look === 'neon') { // glowing sign in the brand colors, gentle flicker in
+      const fl = o.video && t < 0.6 ? (Math.sin(t * 60) > 0 ? 1 : 0.35) : 1; x.globalAlpha = a * fl;
+      const Y = H * (wide ? 0.2 : 0.2), s1 = fit(x, txt, `400 #px ${F.script}`, (wide ? 9 : 11) * u, W * 0.86);
+      x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = 3.5 * u; x.fillText(txt, W / 2, Y); x.shadowBlur = 1.4 * u; x.fillText(txt, W / 2, Y);
+      if (sub) { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 4.2 * u, W * 0.8); sp(x, 0.6 * u); x.shadowColor = VIOLET; x.shadowBlur = 2.4 * u; x.fillStyle = '#fff'; x.fillText(sub.toUpperCase(), W / 2, Y + s1 * 0.85); sp(x, 0); }
+    } else if (look === 'clean') { // small label, title and a thin rule, lower left
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const X = 7 * W / 100, base = H * (wide ? 0.86 : 0.87), maxW = W * 0.8;
+      if (sub) { x.font = `700 ${2.8 * u}px ${F.sans}`; sp(x, 0.5 * u); x.fillStyle = GOLD; x.fillText(sub.toUpperCase(), X, base - 9 * u); sp(x, 0); }
+      const s1 = fit(x, txt, `800 #px ${F.sans}`, (wide ? 6 : 7) * u, maxW); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 1.2 * u; x.fillText(txt, X, base); x.shadowBlur = 0;
+      x.fillStyle = GOLD; x.fillRect(X, base + 2 * u, Math.min(x.measureText(txt).width, maxW) * ease(t / 0.6), Math.max(2, 0.4 * u)); void s1;
+    } else if (look === 'tape') { // home-video look: REC dot, time stamp, chunky mono title
+      x.textBaseline = 'top'; x.textAlign = 'left'; x.font = `700 ${3.6 * u}px ${F.mono}`; x.shadowColor = '#000'; x.shadowBlur = 0.4 * u;
+      if (!o.video || Math.floor(t * 1.6) % 2 === 0) { x.fillStyle = '#ff3b3b'; x.beginPath(); x.arc(6 * u, 6.5 * u, 1.3 * u, 0, 7); x.fill(); }
+      x.fillStyle = '#fff'; x.fillText('REC', 8.6 * u, 4.8 * u);
+      x.textAlign = 'right'; x.textBaseline = 'bottom'; x.fillText(sub || 'PLAY ▶', W - 5 * u, H - 5 * u);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; fit(x, txt.toUpperCase(), `700 #px ${F.mono}`, (wide ? 6 : 7) * u, W * 0.86);
+      x.fillStyle = '#ffe14a'; x.shadowColor = '#000'; x.shadowBlur = 0; x.fillText(txt.toUpperCase(), W / 2 + 0.4 * u, H * 0.2 + 0.4 * u); x.fillStyle = '#ffe14a';
+      x.fillStyle = '#000'; x.globalAlpha = a * 0.6; x.fillText(txt.toUpperCase(), W / 2 + 0.4 * u, H * 0.2 + 0.4 * u); x.globalAlpha = a; x.fillStyle = '#ffe14a'; x.fillText(txt.toUpperCase(), W / 2, H * 0.2);
+    }
+    x.restore();
+  }
+  // Socials end card: one line to follow and a handle, on the brand's dark color
+  function socialEnd(x, o) {
+    const { W, H, u, wide, d, t } = o;
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, INK); g.addColorStop(1, PURP1); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = ease(t / 0.4);
+    const l1 = d.endText || 'Follow for more', l2 = d.endLine || STUDIO.site || STUDIO.name || '';
+    const s1 = fit(x, l1, `900 #px ${F.sans}`, (wide ? 8 : 9.5) * u, W * 0.86); x.fillStyle = '#fff'; x.fillText(l1, W / 2, H * 0.45);
+    if (l2) { x.globalAlpha = ease((t - 0.3) / 0.4); const s2 = fit(x, l2, `800 #px ${F.sans}`, (wide ? 4.5 : 5.2) * u, W * 0.8); const w2 = x.measureText(l2).width;
+      x.fillStyle = GOLD; rr(x, W / 2 - w2 / 2 - 3 * u, H * 0.45 + s1 * 0.9 - s2 * 0.8, w2 + 6 * u, s2 * 1.6, s2 * 0.8); x.fill(); x.fillStyle = ONG; x.fillText(l2, W / 2, H * 0.45 + s1 * 0.9); }
+    x.globalAlpha = 1;
+  }
   function letterhead(x, o) {
     const { W, H, u, d, t } = o, bh = 13 * H / 100, fh = 8 * H / 100;
     x.save(); x.globalAlpha = ease(t / 0.4);
@@ -333,6 +463,9 @@
     port: { name: 'Port card', solid: true, draw: port, video: 3 },
     nye: { name: "New Year's", solid: true, draw: nye, video: 3 },
     end: { name: 'End card', solid: true, draw: end, video: 3 },
+    intro: { name: 'Intro', solid: true, draw: intro, video: 3 },
+    bloop: { name: 'Bloopers', draw: bloop, video: 3 },
+    head: { name: 'Headline', draw: (x, o) => head(x, o), video: 3 },
     all: { name: 'All overlays', video: 3 }
   };
 

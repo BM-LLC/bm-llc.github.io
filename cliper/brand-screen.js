@@ -7,7 +7,7 @@ const toast = m => QC.toast && QC.toast(m);
 
 /* sample data a brand is shown on */
 function sample(b, piece, pal) {
-  const t = TM.wise;
+  const t = TM.wise || QC.templates[0];
   return { ...t, brandObj: b, brand: b.id, pal: pal || 'gold', shape: '169', tag: b.name || 'Your brand', title: 'Your title here',
     line2: b.owner || b.tagline || 'Second line', caption: 'Your captions look like this', capStyle: 'pop', capWord: 1, parts: piece === 'all' ? ['tag', 'strip', 'cap'] : t.parts, mark: true };
 }

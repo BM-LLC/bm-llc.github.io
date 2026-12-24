@@ -38,9 +38,9 @@
       if (id === 'trip' && w.endLine === 'Barcelona · Sète · Villefranche · Rome') { delete w.endLine; if (!w.portLine) delete w.portLine; } // older trip defaults
       const has = p => d.pieces.includes(p) || (d.parts || []).includes(p);
       Object.assign(S, { tpl: id, brand: keepCuts && S.brand ? S.brand : bid, shape: d.shape, pal: w.pal || d.pal, title: fill(w.title ?? d.title), line2: fill(w.line2 ?? d.line2), tag: fill(w.tag ?? d.tag),
-        capStyle: w.capStyle || d.capStyle, showLine2: !!d.showLine2, look: id === 'bio',
-        ...['port', 'day', 'portLine', 'year', 'nyePlace', 'endText', 'endLine'].reduce((o, k) => (o[k] = w[k] ?? d[k] ?? '', o), {}), titleKind: 'title',
-        parts: { title: has('title') ? 1 : 0, end: 1, tag: has('tag') && !!fill(w.tag ?? d.tag) ? 1 : 0, strip: has('strip') ? 1 : 0, cap: has('cap') ? 1 : 0, mark: d.mark ? 1 : 0, letter: has('letter') ? 1 : 0, count: has('count') ? 1 : 0 } });
+        capStyle: w.capStyle || d.capStyle, showLine2: !!d.showLine2, look: d.look != null ? !!d.look : false,
+        ...['port', 'day', 'portLine', 'year', 'nyePlace', 'endText', 'endLine'].reduce((o, k) => (o[k] = w[k] ?? d[k] ?? '', o), {}), titleKind: d.titleKind || 'title',
+        parts: { title: has('title') ? 1 : 0, end: 1, tag: has('tag') && !!fill(w.tag ?? d.tag) ? 1 : 0, strip: has('strip') ? 1 : 0, cap: has('cap') ? 1 : 0, mark: d.mark ? 1 : 0, letter: has('letter') ? 1 : 0, count: has('count') ? 1 : 0, head: has('head') ? 1 : 0, bloop: 0 } });
       if (!keepCuts) { S.segs = []; S.caps = []; S.items = []; S.audio = { ...DEF_AUDIO }; undo = []; redo = []; }
     },
     segLen: s => (s.b - s.a) / S.speed,

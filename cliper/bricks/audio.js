@@ -5,8 +5,27 @@
   const A = QC.audio = { ctx: null };
   let hold = 0;
 
+  // a silent looping sound element: on iPhones it keeps the page's sound on the media channel (plays with the ringer off)
+  let quiet = null;
+  function keepAlive() {
+    try {
+      if (!quiet) { quiet = new Audio('data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA='); quiet.loop = true; quiet.setAttribute('playsinline', ''); quiet.volume = 0.01; }
+      if (quiet.paused) { const p = quiet.play(); p && p.catch && p.catch(() => {}); }
+    } catch (e) {}
+  }
+  /* Called from a tap (Play). If the sound engine was left stopped or interrupted (the page was hidden, another app
+     took the sound), stop and start it again from this tap. If it still won't run, build a fresh one. */
   A.init = function () {
-    if (A.ctx) { if (A.ctx.state !== 'running') A.ctx.resume().catch(() => {}); return; }
+    keepAlive();
+    if (A.ctx) {
+      const c = A.ctx;
+      if (c.state !== 'running') {
+        const go = () => { const p = c.resume(); p && p.catch && p.catch(() => {}); };
+        if (c.state === 'interrupted' || c.state === 'suspended') { const s = c.suspend && c.suspend(); s && s.then ? s.then(go, go) : go(); } else go();
+        clearTimeout(A.checkT); A.checkT = setTimeout(() => { if (A.ctx === c && c.state !== 'running') A.rebuild(); }, 700);
+      }
+      return;
+    }
     const AC = window.AudioContext || window.webkitAudioContext;
     if (!AC) return;
     try { if (navigator.audioSession) navigator.audioSession.type = 'playback'; } catch (e) {}
@@ -29,9 +48,33 @@
   // and when the page comes back, so clips never play silent.
   A.kick = function () { const c = A.ctx; if (c && c.state !== 'running' && c.state !== 'closed') { const p = c.resume(); p && p.catch && p.catch(() => {}); } };
   A.running = () => !A.ctx || A.ctx.state === 'running';
-  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, () => A.kick(), true));
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) A.kick(); });
+  ['pointerdown', 'touchend', 'keydown', 'click'].forEach(ev => document.addEventListener(ev, () => { A.kick(); if (A.ctx) keepAlive(); }, true));
+  // leaving the page: stop playback where it is and rest the sound engine; coming back: wake it (a tap finishes the job)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { const E = QC.engine; if (E && E.playing) E.pause(); if (A.ctx && A.ctx.state === 'running' && A.ctx.suspend) A.ctx.suspend().catch(() => {}); if (quiet) quiet.pause(); }
+    else A.kick();
+  });
   window.addEventListener('focus', () => A.kick());
+  window.addEventListener('pageshow', () => A.kick());
+  /* A fresh sound engine. A video can only feed one engine, so each clip gets a fresh video element too
+     (same file, same spot); the engine picks them up on the next seek. */
+  A.rebuild = function () {
+    const old = A.ctx; A.ctx = null;
+    try { old && old.close && old.close(); } catch (e) {}
+    const M = QC.media;
+    Object.values(M.clips).forEach(c => {
+      if (c.noWA) return;
+      const o = c.v, v = document.createElement('video');
+      v.playsInline = true; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.preload = 'auto'; v.src = c.url;
+      try { v.currentTime = o.currentTime; } catch (e) {}
+      o.pause(); o.parentNode && o.parentNode.insertBefore(v, o); o.removeAttribute('src'); o.load(); o.remove();
+      c.v = v; c.node = null; c.gate = null; clearTimeout(c.gateT);
+    });
+    const m = M.music;
+    if (m) { const o = m.el, el = document.createElement('audio'); el.preload = 'auto'; el.loop = true; el.setAttribute('playsinline', ''); el.src = m.url; o.pause(); o.parentNode && o.parentNode.insertBefore(el, o); o.remove(); m.el = el; m.node = null; }
+    A.init();
+    const E = QC.engine; if (E && E.seek) E.seek(E.t);
+  };
 
   A.attach = function (clip) {
     if (!A.ctx || clip.node || clip.noWA) return;
@@ -41,13 +84,14 @@
   /* Each clip's sound has its own gate. It closes while the video jumps to a new spot (a cut, a deleted piece, the start)
      so the old spot is never heard, and opens once the jump has landed. It always opens again within a second. */
   A.hush = function (clip) {
-    if (!clip) return; clearTimeout(clip.gateT);
+    if (!clip) return 0; clearTimeout(clip.gateT); const id = clip.gateId = (clip.gateId || 0) + 1; clip.shut = true;
     if (clip.gate && A.ctx) { const g = clip.gate.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(0, n); }
     else if (clip.v && !clip.v.muted) { clip.v.muted = true; clip.selfMuted = true; }
-    clip.gateT = setTimeout(() => A.open(clip), 1000);
+    clip.gateT = setTimeout(() => A.open(clip, id), 1000);
+    return id;
   };
-  A.open = function (clip) {
-    if (!clip) return; clearTimeout(clip.gateT);
+  A.open = function (clip, id) {
+    if (!clip || (id != null && id !== clip.gateId) || !clip.shut) return; clearTimeout(clip.gateT); clip.shut = false;
     if (clip.gate && A.ctx) { const g = clip.gate.gain, n = A.ctx.currentTime; g.cancelScheduledValues(n); g.setValueAtTime(g.value, n); g.linearRampToValueAtTime(1, n + 0.015); }
     if (clip.selfMuted) { clip.v.muted = false; clip.selfMuted = false; }
   };

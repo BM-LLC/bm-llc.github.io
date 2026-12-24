@@ -6,11 +6,11 @@ const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + 
 const TM = Object.fromEntries(QC.templates.map(t => [t.id, t])); TM.blank = { id: 'blank', name: 'New project' };
 const tplOf = () => QC.templates.find(t => t.id === S.tpl) || {};
 const SUB = { trip: 'Travel', wise: 'Theory', adv: 'How-to', bio: 'About 45 sec', perf: 'Song take', play: 'Letterhead', social: 'Creative side', portal: 'Voice-over', recap: 'Numbers',
-  hook: 'Big words', neon: 'Glow sign', clean: 'Minimal', tape: 'Home video' };
+  hook: 'Hook up top', neon: 'Neon glow', clean: 'Clean title', tape: 'Camcorder' };
 const CAPS_BM = [['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
 const CAPS_ANY = [['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
 const B = QC.brand, pb = () => B.get(S.brand);
-let CAPSTYLES = CAPS_BM; const capsFor = () => { CAPSTYLES = pb().id === 'bm' ? CAPS_BM : CAPS_ANY; };
+let CAPSTYLES = CAPS_BM; const capsFor = () => { CAPSTYLES = false ? CAPS_BM : CAPS_ANY; };
 const STICKERS = [['logo', ''], ['gold', 'NOW ENROLLING'], ['live', 'LIVE'], ['out', 'PRACTICE TIP'], ['purple', 'NEW'], ['gold', 'BOOK A LESSON'], ['out', 'SWIPE ➜'], ['live', '1 OF 3']];
 const EMOJI = '🎸 🎹 🥁 🎤 🎧 🎶 🎼 🔥 🤘 ✨ ⭐ 💯 👏 🙌 😂 😎 🤯 👀 ❤️ 💛 👉 ⬇️ ✅ 🎉'.split(' ');
 let screen = 'home', prevScreen = 'home', sel = null, selItem = null, selCap = null, sheetName = '', P = 40;
@@ -389,7 +389,7 @@ function sheet(k, keep) {
       <div class="wrap">${(TM[S.tpl].stops || []).map((s, i) => `<button class="chip${S.day === s[0] && S.port === s[1] ? ' on' : ''}" data-stop="${i}">${esc(s[0] === 'Dec 26' ? '✈ Dec 26' : s[0].replace('Day ', 'D'))} ${esc(s[1])}</button>`).join('')}</div>
       <div class="r2"><input id="b-day" placeholder="Day" value="${esc(S.day)}"><input id="b-port" placeholder="Port" value="${esc(S.port)}"></div><div class="r2"><input id="b-portLine" placeholder="Port line" value="${esc(S.portLine)}"></div><div class="r2"><input id="b-nyePlace" placeholder="New Year's place" value="${esc(S.nyePlace)}"></div><div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>`
       : `<div class="wrap">${B.list().map(b => `<button class="chip${b.id === pb().id ? ' on' : ''}" data-pbrand="${b.id}">${dot(b.main)}${esc(b.name || 'Untitled')}</button>`).join('')}<button class="chip" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
-      <div class="wrap"><button class="chip${S.pal !== 'purple' ? ' on' : ''}" data-pal="gold">${pb().id === 'bm' ? 'Gold + white' : dot(pb().main) + 'Light'}</button><button class="chip${S.pal === 'purple' ? ' on' : ''}" data-pal="purple">${pb().id === 'bm' ? 'Black + purple' : dot(pb().second) + 'Dark'}</button></div>
+      <div class="wrap"><button class="chip${S.pal !== 'purple' ? ' on' : ''}" data-pal="gold">${false ? 'Gold + white' : dot(pb().main) + 'Light'}</button><button class="chip${S.pal === 'purple' ? ' on' : ''}" data-pal="purple">${false ? 'Black + purple' : dot(pb().second) + 'Dark'}</button></div>
       <div class="r2"><input id="b-tag" placeholder="Series tag" value="${esc(S.tag)}"></div><div class="r2"><input id="b-title" placeholder="Title" value="${esc(S.title)}"></div><div class="r2"><input id="b-line2" placeholder="Second line" value="${esc(S.line2)}"></div>${tplOf().endKind === 'book' || tplOf().endKind === 'social' ? `<div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>` : ''}`}
       ${sw('title', S.parts.title, 'Title card')}${sw('end', S.parts.end, 'End card')}${sw('tag', S.parts.tag, 'Series tag')}${sw('strip', S.parts.strip, 'Name strip')}${sw('mark', S.parts.mark, 'Logo')}${sw('look', S.look, 'Warm look')}${sw('fit', S.fit === 'fit', 'Show whole frame')}${S.tpl === 'play' ? sw('letter', S.parts.letter, 'Letterhead') + sw('count', S.parts.count, 'Count-in') : ''}${(tplOf().pieces || []).includes('bloop') ? sw('bloop', S.parts.bloop, 'Bloopers at the end') : ''}${(tplOf().pieces || []).includes('head') ? sw('head', S.parts.head, 'Headline') : ''}`;
   }

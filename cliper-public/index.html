@@ -165,7 +165,7 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .spl-pull svg{width:72px;height:90px;margin-top:-4px}
 .spl-pull .arm{transition:transform .08s ease-in}
 .spl-pull.down .arm,.spl-pull:active .arm{transform:translateY(26px)}
-.spl-view.flash{animation:splf .3s}
+.spl-view.cutfl{animation:splf .3s}
 @keyframes splf{0%{filter:brightness(2.2)}100%{filter:none}}
 .spl-nudge{display:flex;gap:8px;align-items:center;justify-content:center}
 .spl-nudge .time{min-width:70px;text-align:center;color:var(--gold2);font-weight:700}
@@ -353,6 +353,6 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <script src="cards-screen.js"></script>
 <script src="brand-screen.js"></script>
 <script src="bricks/keep.js"></script>
-<script>if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") void 0&&navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
+<script>if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
 </body>
 </html>

@@ -4,7 +4,9 @@ const QC = window.QC, ST = QC.store, S = ST.S, E = QC.engine, M = QC.media, X = 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
 const TM = Object.fromEntries(QC.templates.map(t => [t.id, t])); TM.blank = { id: 'blank', name: 'New project' };
-const SUB = { trip: 'Travel', wise: 'Theory', adv: 'How-to', bio: 'About 45 sec', play: 'Letterhead', social: 'Creative side', portal: 'Voice-over', recap: 'Numbers' };
+const tplOf = () => QC.templates.find(t => t.id === S.tpl) || {};
+const SUB = { trip: 'Travel', wise: 'Theory', adv: 'How-to', bio: 'About 45 sec', perf: 'Song take', play: 'Letterhead', social: 'Creative side', portal: 'Voice-over', recap: 'Numbers',
+  hook: 'Hook up top', neon: 'Neon glow', clean: 'Clean title', tape: 'Camcorder' };
 const CAPS_BM = [['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
 const CAPS_ANY = [['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
 const B = QC.brand, pb = () => B.get(S.brand);
@@ -321,11 +323,13 @@ function addCap() {
 
 /* ---------- tools + sheets ---------- */
 const TOOLS = [['add', 'Add', 'i-plus'], ['cut', 'Cut', 'i-cut'], ['text', 'Text', 'i-text'], ['emoji', 'Emoji', 'i-emo'], ['cap', 'Captions', 'i-cc'], ['music', 'Music', 'i-music'], ['speed', 'Speed', 'i-speed'], ['brand', 'Brand', 'i-brand'], ['shape', 'Shape', 'i-shape']];
-const CLIP_TOOLS = [['back', 'Back', 'i-back'], ['splice', 'Splicer', 'i-cut'], ['split', 'Split', 'i-cut'], ['hands', 'Hands', ':🖐'], ['face', 'Face', ':🙂'], ['nozoom', '1x', ':⤢'], ['left', 'Earlier', 'i-left'], ['right', 'Later', 'i-right'], ['dup', 'Copy', 'i-plus'], ['toss', 'Delete', 'i-trash']];
+const CLIP_TOOLS = [['toss', 'Delete', 'i-trash'], ['back', 'Back', 'i-back'], ['splice', 'Splicer', 'i-cut'], ['split', 'Split', 'i-cut'], ['hands', 'Hands', ':🖐'], ['face', 'Face', ':🙂'], ['nozoom', '1x', ':⤢'], ['left', 'Earlier', 'i-left'], ['right', 'Later', 'i-right'], ['dup', 'Copy', 'i-plus']];
 const icon = i => i[0] === ':' ? `<span class="em">${i.slice(1)}</span>` : `<svg class="i"><use href="#${i}"/></svg>`;
 function tools() {
   const clipMode = !!sel && S.segs.some(s => s.id === sel);
-  $('tools').innerHTML = (clipMode ? CLIP_TOOLS : TOOLS).map(([k, l, i]) => `<button class="tool${sheetName === k ? ' on' : ''}${k === 'back' ? ' back' : ''}" data-tool="${k}">${icon(i)}${l}</button>`).join('');
+  const tb = $('tools'), was = tb.dataset.mode, mode = clipMode ? 'clip' : 'main';
+  tb.innerHTML = (clipMode ? CLIP_TOOLS : TOOLS).map(([k, l, i]) => `<button class="tool${sheetName === k ? ' on' : ''}${k === 'back' ? ' back' : ''}${k === 'toss' ? ' del' : ''}" data-tool="${k}">${icon(i)}${l}</button>`).join('');
+  tb.dataset.mode = mode; if (was !== mode) tb.scrollLeft = 0; // Delete sits first: open the row at its left end
 }
 $('tools').addEventListener('click', e => {
   const b = e.target.closest('[data-tool]'); if (!b) return; const k = b.dataset.tool;
@@ -386,8 +390,8 @@ function sheet(k, keep) {
       <div class="r2"><input id="b-day" placeholder="Day" value="${esc(S.day)}"><input id="b-port" placeholder="Port" value="${esc(S.port)}"></div><div class="r2"><input id="b-portLine" placeholder="Port line" value="${esc(S.portLine)}"></div><div class="r2"><input id="b-nyePlace" placeholder="New Year's place" value="${esc(S.nyePlace)}"></div><div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>`
       : `<div class="wrap">${B.list().map(b => `<button class="chip${b.id === pb().id ? ' on' : ''}" data-pbrand="${b.id}">${dot(b.main)}${esc(b.name || 'Untitled')}</button>`).join('')}<button class="chip" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
       <div class="wrap"><button class="chip${S.pal !== 'purple' ? ' on' : ''}" data-pal="gold">${pb().id === 'bm' ? 'Gold + white' : dot(pb().main) + 'Light'}</button><button class="chip${S.pal === 'purple' ? ' on' : ''}" data-pal="purple">${pb().id === 'bm' ? 'Black + purple' : dot(pb().second) + 'Dark'}</button></div>
-      <div class="r2"><input id="b-tag" placeholder="Series tag" value="${esc(S.tag)}"></div><div class="r2"><input id="b-title" placeholder="Title" value="${esc(S.title)}"></div><div class="r2"><input id="b-line2" placeholder="Second line" value="${esc(S.line2)}"></div>`}
-      ${sw('title', S.parts.title, 'Title card')}${sw('end', S.parts.end, 'End card')}${sw('tag', S.parts.tag, 'Series tag')}${sw('strip', S.parts.strip, 'Name strip')}${sw('mark', S.parts.mark, 'Logo')}${sw('look', S.look, 'Warm look')}${sw('fit', S.fit === 'fit', 'Show whole frame')}${S.tpl === 'play' ? sw('letter', S.parts.letter, 'Letterhead') + sw('count', S.parts.count, 'Count-in') : ''}`;
+      <div class="r2"><input id="b-tag" placeholder="Series tag" value="${esc(S.tag)}"></div><div class="r2"><input id="b-title" placeholder="Title" value="${esc(S.title)}"></div><div class="r2"><input id="b-line2" placeholder="Second line" value="${esc(S.line2)}"></div>${tplOf().endKind === 'book' || tplOf().endKind === 'social' ? `<div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>` : ''}`}
+      ${sw('title', S.parts.title, 'Title card')}${sw('end', S.parts.end, 'End card')}${sw('tag', S.parts.tag, 'Series tag')}${sw('strip', S.parts.strip, 'Name strip')}${sw('mark', S.parts.mark, 'Logo')}${sw('look', S.look, 'Warm look')}${sw('fit', S.fit === 'fit', 'Show whole frame')}${S.tpl === 'play' ? sw('letter', S.parts.letter, 'Letterhead') + sw('count', S.parts.count, 'Count-in') : ''}${(tplOf().pieces || []).includes('bloop') ? sw('bloop', S.parts.bloop, 'Bloopers at the end') : ''}${(tplOf().pieces || []).includes('head') ? sw('head', S.parts.head, 'Headline') : ''}`;
   }
   if (k === 'shape') h += `<h3>Shape</h3><div class="wrap">${[['916', '9:16'], ['169', '16:9'], ['45', '4:5'], ['11', '1:1']].map(([s, l]) => `<button class="chip${S.shape === s ? ' on' : ''}" data-shape="${s}">${l}</button>`).join('')}</div>`;
   if (k === 'tpl') h += `<h3>Template</h3><div class="wrap"><button class="chip${S.tpl === 'blank' ? ' on' : ''}" data-tplset="blank">None</button>${QC.templates.map(t => `<button class="chip${S.tpl === t.id ? ' on' : ''}" data-tplset="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;

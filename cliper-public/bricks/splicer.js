@@ -24,7 +24,7 @@
   const clunk = () => tick(180, 0.07, 0.6, false);
   const snap = () => { tick(0, 0.05, 0.55, true); setTimeout(() => tick(900, 0.03, 0.25, false), 40); if (navigator.vibrate) try { navigator.vibrate(12); } catch (e) {} };
 
-  /* ---- the drawn splicer: metal bed, pins, blade, lever (original drawing, Barrington gold trim) ---- */
+  /* ---- the drawn splicer: metal bed, pins, blade, lever (original drawing, gold trim) ---- */
   const BODY = `
   <svg class="spl-bed" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
     <defs><linearGradient id="splM" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5d5b66"/><stop offset=".5" stop-color="#3a3842"/><stop offset="1" stop-color="#24222b"/></linearGradient></defs>
@@ -149,7 +149,7 @@
       const i = S.segs.indexOf(seg); ST.change(S => { S.segs.splice(i, 1, { ...seg, b: t }, { ...seg, id: ST.id(), a: t }); });
       seg = S.segs[i];
     }
-    const fl = document.querySelector('.spl-view'); if (fl) { fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash'); }
+    const fl = document.querySelector('.spl-view'); if (fl) { fl.classList.remove('cutfl'); void fl.offsetWidth; fl.classList.add('cutfl'); }
     marks();
   }
 

@@ -402,7 +402,7 @@
       x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = 3.5 * u; x.fillText(txt, W / 2, Y); x.shadowBlur = 1.4 * u; x.fillText(txt, W / 2, Y);
       if (sub) { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 4.2 * u, W * 0.8); sp(x, 0.6 * u); x.shadowColor = VIOLET; x.shadowBlur = 2.4 * u; x.fillStyle = '#fff'; x.fillText(sub.toUpperCase(), W / 2, Y + s1 * 0.85); sp(x, 0); }
     } else if (look === 'clean') { // small label, title and a thin rule, lower left
-      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const X = 7 * W / 100, base = H * (wide ? 0.82 : 0.8), maxW = W * 0.8;
+      x.textAlign = 'left'; x.textBaseline = 'alphabetic'; const X = 7 * W / 100, base = H * (wide ? 0.86 : 0.87), maxW = W * 0.8;
       if (sub) { x.font = `700 ${2.8 * u}px ${F.sans}`; sp(x, 0.5 * u); x.fillStyle = GOLD; x.fillText(sub.toUpperCase(), X, base - 9 * u); sp(x, 0); }
       const s1 = fit(x, txt, `800 #px ${F.sans}`, (wide ? 6 : 7) * u, maxW); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 1.2 * u; x.fillText(txt, X, base); x.shadowBlur = 0;
       x.fillStyle = GOLD; x.fillRect(X, base + 2 * u, Math.min(x.measureText(txt).width, maxW) * ease(t / 0.6), Math.max(2, 0.4 * u)); void s1;

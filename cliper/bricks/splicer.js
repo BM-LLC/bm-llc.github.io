@@ -79,9 +79,9 @@
     (document.getElementById('vids') || document.body).appendChild(v);
     const cells = [...strip.querySelectorAll('[data-f]')], cv = document.createElement('canvas'), x = cv.getContext('2d');
     cv.height = 64; cv.width = Math.max(24, Math.round(64 * (clip.w / clip.h)));
-    let i = 0, alive = seg;
+    let i = 0; const alive = session; // keep painting after a split (the piece object changes), stop only when the splicer closes or reopens
     const next = () => {
-      if (alive !== seg || i >= cells.length) { v.removeAttribute('src'); v.load(); v.remove(); return; }
+      if (alive !== session || !clip || i >= cells.length) { v.removeAttribute('src'); v.load(); v.remove(); return; }
       v.currentTime = Math.min(dur - 0.05, (i + 0.5) * step);
     };
     v.addEventListener('seeked', () => { try { x.drawImage(v, 0, 0, cv.width, cv.height); cells[i].style.backgroundImage = `url(${cv.toDataURL('image/jpeg', 0.6)})`; } catch (e) {} i++; next(); });
@@ -149,11 +149,13 @@
       const i = S.segs.indexOf(seg); ST.change(S => { S.segs.splice(i, 1, { ...seg, b: t }, { ...seg, id: ST.id(), a: t }); });
       seg = S.segs[i];
     }
-    const fl = document.querySelector('.spl-view'); if (fl) { fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash'); }
+    const fl = document.querySelector('.spl-view'); if (fl) { fl.classList.remove('cutfl'); void fl.offsetWidth; fl.classList.add('cutfl'); }
     marks();
   }
 
+  let session = 0;
   function open(segId, done) {
+    session++;
     seg = S.segs.find(s => s.id === segId); clip = seg && M.clips[seg.clip]; onDone = done;
     if (!seg || !clip) return false;
     const sh = $('sheet'); sh.innerHTML = html(); sh.classList.add('on', 'tall'); sh.dataset.owner = 'splicer';

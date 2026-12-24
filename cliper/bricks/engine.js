@@ -29,9 +29,9 @@
       pauseAll(c.v); rate(c.v);
       const to = loc.seg.a + (E.t - loc.start) * S.speed, A = QC.audio;
       if (Math.abs(c.v.currentTime - to) > 0.03 || c.v.paused) {
-        if (A && A.hush) { A.hush(c); c.v.addEventListener('seeked', () => A.open(c), { once: true }); }
-        try { c.v.currentTime = to; } catch (e) { if (A && A.open) A.open(c); }
-        if (!c.v.seeking && A && A.open) setTimeout(() => { if (!c.v.seeking) A.open(c); }, 30);
+        const id = A && A.hush ? A.hush(c) : 0, v0 = c.v;
+        if (id) v0.addEventListener('seeked', () => A.open(c, id), { once: true });
+        try { v0.currentTime = to; } catch (e) { if (id) A.open(c, id); }
       }
       cur = c.v; curSeg = loc.seg;
       const p = c.v.play(); p && p.catch && p.catch(() => {});
@@ -94,8 +94,13 @@
       if (curSeg !== loc.seg || cur !== c.v) { E.seek(E.t); return; }
       const v = c.v; rate(v);
       if (!v.seeking) {
+        if (c.shut && QC.audio && QC.audio.open) QC.audio.open(c, c.gateId); // the jump has landed
         if (v.paused && !v.ended) { const p = v.play(); p && p.catch && p.catch(() => {}); }
-        if (v.currentTime >= loc.seg.b - 0.02 || v.ended) E.t = loc.start + L + 1e-4;
+        const i = S.segs.indexOf(loc.seg), nx = S.segs[i + 1];
+        const flows = nx && nx.clip === loc.seg.clip && Math.abs(nx.a - loc.seg.b) < 0.06; // a plain split: no jump, no gap
+        if (flows && v.currentTime >= loc.seg.b) { curSeg = nx; E.t = loc.start + L + Math.max(1e-4, (v.currentTime - nx.a) / S.speed); }
+        else if (!flows && (v.currentTime >= loc.seg.b - 0.02 || v.ended)) E.t = loc.start + L + 1e-4;
+        else if (v.ended) E.t = loc.start + L + 1e-4;
         else E.t = loc.start + Math.max(0, (v.currentTime - loc.seg.a) / S.speed);
       }
     } else {
@@ -123,15 +128,15 @@
       x.fillStyle = 'rgba(0,0,0,.35)'; x.fillRect(0, 0, W, H);
       const s = Math.min(W / vw, H / vh); x.drawImage(v, (W - vw * s) / 2, (H - vh * s) / 2, vw * s, vh * s);
     } else {
-      const s = Math.max(W / vw, H / vh), dw = vw * s, dh = vh * s;
+      const s = Math.max(W / vw, H / vh) * (E.zoom || 1), dw = vw * s, dh = vh * s; // template crop (Final Cut: 105–115%)
       x.drawImage(v, (W - dw) / 2, (H - dh) / 2, dw, dh);
     }
     x.restore();
   }
-  function grade(W, H) {
-    x.globalCompositeOperation = 'soft-light';
+  function grade(W, H, amt = 0.5) { // Teal & Orange; Final Cut templates use 25%
+    x.globalCompositeOperation = 'soft-light'; const k = amt / 0.5;
     const g = x.createLinearGradient(0, H, W, 0);
-    g.addColorStop(0, 'rgba(0,120,130,.55)'); g.addColorStop(1, 'rgba(255,140,50,.45)');
+    g.addColorStop(0, `rgba(0,120,130,${0.55 * k})`); g.addColorStop(1, `rgba(255,140,50,${0.45 * k})`);
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.globalCompositeOperation = 'source-over';
   }
@@ -163,7 +168,10 @@
         if (E.sel === it.id && !E.exporting) { x.save(); x.setLineDash([6, 5]); x.strokeStyle = '#e6c875'; x.lineWidth = 2; x.strokeRect(b[0] - 6, b[1] - 6, b[2] - b[0] + 12, b[3] - b[1] + 12); x.restore(); }
       }
     });
+    if (P.head && vt >= 0 && vt < 5) { x.save(); x.globalAlpha = vt > 4.5 ? Math.max(0, (5 - vt) * 2) : 1; C.drawOn(x, W, H, d, 'head', vt, true); x.restore(); }
+    if (P.bloop && S.segs.length > 1) { const last = S.segs[S.segs.length - 1], st = ST.segStart(last.id); if (t >= st && t < st + 4) C.drawOn(x, W, H, d, 'bloop', t - st, true); }
     if (P.mark) C.mark(x, o);
+    if (d.fadeIn && vt >= 0 && vt < 1) { x.save(); x.globalAlpha = 1 - vt; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.restore(); } // fade in from black
   }
   function draw() {
     const W = x.canvas.width, H = x.canvas.height;
@@ -189,7 +197,8 @@
         else src = v;
       }
       if (E.playing) src = c && c.v.readyState >= 2 ? c.v : null; // while playing, always the playing video
-      if (src && src.readyState >= 2) { drawVideo(c, loc.seg, W, H, src); if (S.look) grade(W, H); }
+      E.zoom = d.zoom || 1;
+      if (src && src.readyState >= 2) { drawVideo(c, loc.seg, W, H, src); if (S.look) grade(W, H, d.lookAmt || 0.5); }
       overlays(W, H, t);
     }
     if (QC.audio) QC.audio.update(E.t, ST.total(), !!(loc && loc.kind !== 'clip'));

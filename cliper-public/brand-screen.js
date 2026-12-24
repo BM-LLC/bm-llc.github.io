@@ -77,7 +77,7 @@ function step() {
   if (mode === 'first') { st.innerHTML = `<span class="wm" aria-hidden="true">clip<span class="er">ER</span></span><span class="by" aria-hidden="true">by</span><img src="logo.png" alt="Barrington Music">`; st.setAttribute('aria-label', 'clipER by Barrington Music'); } else st.textContent = mode === 'edit' ? (b.name || 'Brand') : 'Your brand';
   let h = '';
   if (k === 'hello') h = `<h2 class="su-h">Set up your brand</h2>
-    <button class="bigopt" data-pickbm="1"><img src="logo.png" alt=""><span><b>Quick start</b><small>Ready-made look</small></span></button>
+    <button class="bigopt" data-pickbm="1"><span class="plus" style="background:#ff4f9a;border-radius:50%;color:#fff;width:46px;height:46px;display:grid;place-items:center;font-size:24px">★</span><span><b>Quick start</b><small>Ready-made look</small></span></button>
     <button class="bigopt" data-own="1"><span class="plus">+</span><span><b>Make my own</b><small>Name, logo, colors, font</small></span></button>`;
   if (k === 'style') h = `<h2 class="su-h">Pick a starting style</h2><div class="stg">${B.STYLES.map(s => `<button class="bc st" data-sstyle="${s.id}"><canvas data-sthumb2="${s.id}"></canvas><span class="bn"><b>${esc(s.name)}</b></span></button>`).join('')}</div>`;
   if (k === 'name') h = `<div class="r2"><input id="su-name" maxlength="40" placeholder="Brand name" value="${esc(b.name)}"></div>

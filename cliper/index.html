@@ -101,7 +101,7 @@ h2{font:700 15px/1.2 system-ui,sans-serif;color:var(--mute);margin:16px 2px 10px
 .flash{position:absolute;left:50%;top:42px;height:80px;width:4px;margin-left:-2px;background:#fff;box-shadow:0 0 16px #fff;opacity:0;z-index:4;pointer-events:none}
 .flash.on{animation:fl .4s}
 @keyframes fl{0%{opacity:1}100%{opacity:0;transform:scaleX(6)}}
-.tools{display:flex;overflow-x:auto;background:#0b0a11;border-top:1px solid var(--line);padding:4px 4px 6px;scrollbar-width:none}
+.tools .tool.del{color:#ff8a78;margin-right:8px;position:relative}.tools .tool.del::after{content:"";position:absolute;right:-5px;top:18%;bottom:18%;width:1px;background:var(--line)}.tools{display:flex;overflow-x:auto;background:#0b0a11;border-top:1px solid var(--line);padding:4px 4px 6px;scrollbar-width:none}
 .tool{flex:0 0 64px;display:grid;justify-items:center;gap:3px;padding:7px 0;min-height:58px;font-size:12px;color:var(--mute);border-radius:12px}
 .tool svg.i{width:25px;height:25px}
 .tool.on{color:var(--gold2);background:#c9a84c14}
@@ -165,7 +165,7 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .spl-pull svg{width:72px;height:90px;margin-top:-4px}
 .spl-pull .arm{transition:transform .08s ease-in}
 .spl-pull.down .arm,.spl-pull:active .arm{transform:translateY(26px)}
-.spl-view.flash{animation:splf .3s}
+.spl-view.cutfl{animation:splf .3s}
 @keyframes splf{0%{filter:brightness(2.2)}100%{filter:none}}
 .spl-nudge{display:flex;gap:8px;align-items:center;justify-content:center}
 .spl-nudge .time{min-width:70px;text-align:center;color:var(--gold2);font-weight:700}
