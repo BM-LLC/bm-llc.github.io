@@ -9,8 +9,8 @@
   const me = document.currentScript, APP = me && me.dataset.app;
   const TO = (me && me.dataset.to) || 'https://www.barringtonmusicri.com/wp-json/bm/v1/count';
   const HOME = ['bm-llc.github.io', 'www.barringtonmusicri.com', 'barringtonmusicri.com'];
-  const TEST = !!(me && me.dataset.test);
-  if (!APP || (!TEST && !HOME.includes(location.hostname)) || (!TEST && navigator.webdriver)) return; // previews, downloaded copies and robots don't count
+  const TEST = !!(me && me.dataset.test), TRY = /[?&]bm=test(&|$)/.test(location.search); // ?bm=test: count this one load even from a test browser
+  if (!APP || (!TEST && !HOME.includes(location.hostname)) || (!TEST && !TRY && navigator.webdriver)) return; // previews, downloaded copies and robots don't count
 
   /* ---------- what each app counts. on: event, sel or named: what was touched, ok: (optional) did it really happen ---------- */
   const cuts = () => { try { return JSON.stringify(window.QC.store.S.segs.map(s => [s.a, s.b])); } catch (e) { return null; } };
@@ -38,7 +38,7 @@
   try {
     if (q.get('bm') === 'off') { localStorage.setItem(OFF, '1'); say("This device isn't counted"); }
     if (q.get('bm') === 'on') { localStorage.removeItem(OFF); say('This device is counted'); }
-    if (localStorage.getItem(OFF)) return;
+    if (localStorage.getItem(OFF) && !TRY) return;
     all = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
     localStorage.setItem(KEY, JSON.stringify(all));
   } catch (e) { return; } // no memory in this browser: don't guess, don't count
