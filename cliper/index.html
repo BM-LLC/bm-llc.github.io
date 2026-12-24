@@ -165,8 +165,7 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .spl-pull svg{width:72px;height:90px;margin-top:-4px}
 .spl-pull .arm{transition:transform .08s ease-in}
 .spl-pull.down .arm,.spl-pull:active .arm{transform:translateY(26px)}
-.spl-film.flash::after{content:"";position:sticky;left:50%;display:block}
-.spl-film.flash{animation:splf .3s}
+.spl-view.flash{animation:splf .3s}
 @keyframes splf{0%{filter:brightness(2.2)}100%{filter:none}}
 .spl-nudge{display:flex;gap:8px;align-items:center;justify-content:center}
 .spl-nudge .time{min-width:70px;text-align:center;color:var(--gold2);font-weight:700}
@@ -206,7 +205,7 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .srow{display:flex;align-items:center;gap:12px;font-weight:700;min-height:44px}
 label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:var(--gold2)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media(min-width:900px){.tlx{height:150px}}
+@media(min-width:900px){.tlx{height:150px}.sheet.tall .spl-top{max-width:760px;margin-left:auto;margin-right:auto}.sheet.tall .spl-view canvas{max-height:30vh;object-fit:contain}}
 </style>
 </head>
 <body>

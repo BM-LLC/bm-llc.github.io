@@ -125,11 +125,16 @@
   function settle() { clearTimeout(resumeT); resumeT = setTimeout(() => { if (!finger && wasP) { wasP = false; play(); } }, 160); }
   function pump() { // show the frame under the blade in the viewer, one seek at a time
     if (busy || want == null || !vid) return;
-    busy = true; const t = want; want = null;
-    const done = () => { vid.removeEventListener('seeked', done); try { const c = $('splCv'), x = c.getContext('2d'), vw = vid.videoWidth || clip.w, vh = vid.videoHeight || clip.h, s = Math.min(c.width / vw, c.height / vh); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(vid, (c.width - vw * s) / 2, (c.height - vh * s) / 2, vw * s, vh * s); } catch (e) {} busy = false; pump(); };
-    vid.addEventListener('seeked', done);
-    try { vid.currentTime = t; } catch (e) { busy = false; }
-    setTimeout(() => { if (busy) done(); }, 600);
+    busy = true; const t = want, v = vid; want = null; let fin = false;
+    const done = () => {
+      if (fin) return; fin = true; v.removeEventListener('seeked', done);
+      if (v !== vid || !clip) return; // the splicer closed or reopened meanwhile
+      try { const c = $('splCv'), x = c.getContext('2d'), vw = v.videoWidth || clip.w, vh = v.videoHeight || clip.h, k = Math.min(c.width / vw, c.height / vh); x.fillStyle = '#000'; x.fillRect(0, 0, c.width, c.height); x.drawImage(v, (c.width - vw * k) / 2, (c.height - vh * k) / 2, vw * k, vh * k); } catch (e) {}
+      busy = false; pump();
+    };
+    v.addEventListener('seeked', done);
+    try { v.currentTime = t; } catch (e) { busy = false; }
+    setTimeout(done, 600);
   }
   function setMode(m) { mode = m; document.querySelectorAll('[data-sm]').forEach(b => b.classList.toggle('on', b.dataset.sm === m)); }
 
@@ -144,7 +149,7 @@
       const i = S.segs.indexOf(seg); ST.change(S => { S.segs.splice(i, 1, { ...seg, b: t }, { ...seg, id: ST.id(), a: t }); });
       seg = S.segs[i];
     }
-    const fl = $('splFilm'); fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash');
+    const fl = document.querySelector('.spl-view'); if (fl) { fl.classList.remove('flash'); void fl.offsetWidth; fl.classList.add('flash'); }
     marks();
   }
 
@@ -153,7 +158,12 @@
     if (!seg || !clip) return false;
     const sh = $('sheet'); sh.innerHTML = html(); sh.classList.add('on', 'tall'); sh.dataset.owner = 'splicer';
     if (!clip.v.paused) clip.v.pause();
-    vid = clip.sv || clip.v; if (QC.media.prime) QC.media.prime(vid);
+    // the window gets its own quiet copy of the clip, so it never fights the editor over the same video
+    if (vid && vid.qcSplicer) { vid.removeAttribute('src'); vid.load(); vid.remove(); }
+    vid = document.createElement('video'); vid.qcSplicer = true; vid.muted = true; vid.playsInline = true; vid.setAttribute('playsinline', ''); vid.setAttribute('muted', ''); vid.preload = 'auto'; vid.src = clip.url;
+    (document.getElementById('vids') || document.body).appendChild(vid); busy = false; want = null;
+    if (QC.media.prime) QC.media.prime(vid);
+    vid.addEventListener('loadeddata', () => { if (seg) { want = cur; pump(); } }, { once: true });
     setMode(mode);
     requestAnimationFrame(() => { frames(); setCur(seg.a + Math.min(0.5, (seg.b - seg.a) / 2), true); });
     const film = $('splFilm');
@@ -176,7 +186,7 @@
   function close() {
     stop(); wasP = false; clearTimeout(resumeT);
     const sh = $('sheet'); sh.classList.remove('on', 'tall'); sh.dataset.owner = '';
-    const s = seg; seg = null; clip = null; vid = null;
+    const s = seg; seg = null; clip = null; if (vid && vid.qcSplicer) { vid.removeAttribute('src'); vid.load(); vid.remove(); } vid = null; busy = false; want = null;
     if (onDone) onDone(s);
   }
   QC.splicer = { open, close, isOpen: () => !!seg, isPlaying: () => playing };
