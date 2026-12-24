@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<title>ClipER</title>
-<meta name="claude:search" content="ClipER is a phone-first video editor with brand kits (several saved brands, ready-made styles, a first-open setup) and a film splicer for trimming, laid out like a film cutting room: add clips from the phone or laptop, slide the film under a gold line and snip with scissors, toss or move pieces, punch in on hands or face, change speed, add captions, text, emoji and stickers, a music bed that dips under talking, and branded studio templates with series tags, name strips, title and end cards. Exports a video file, or one short clip per piece. Also makes title cards and overlays with no footage. Dark editor with gold accents, like CapCut, iMovie or the TikTok editor.">
+<title>clipER</title>
+<meta name="claude:search" content="clipER (by Barrington Music) is a phone-first video editor with brand kits (several saved brands, ready-made styles, a first-open setup) and a film splicer for trimming, laid out like a film cutting room: add clips from the phone or laptop, slide the film under a gold line and snip with scissors, toss or move pieces, punch in on hands or face, change speed, add captions, text, emoji and stickers, a music bed that dips under talking, and branded studio templates with series tags, name strips, title and end cards. Exports a video file, or one short clip per piece. Also makes title cards and overlays with no footage. Dark editor with gold accents, like CapCut, iMovie or the TikTok editor.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="ClipER">
+<meta name="apple-mobile-web-app-title" content="clipER">
 <meta name="theme-color" content="#0d0c14">
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -30,6 +30,7 @@ svg.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stro
 .scr.on{display:grid}
 .top{display:flex;align-items:center;gap:6px;padding:6px 10px;border-bottom:1px solid var(--line);min-height:54px}
 .top img{width:32px;height:32px}
+.appmark{display:flex;align-items:center;gap:7px;white-space:nowrap;flex:none}.appmark .by{font:600 13px/1 system-ui,sans-serif;color:var(--mute);letter-spacing:.02em}.appmark img{width:30px;height:30px;flex:none}
 .top h1{font:700 19px/1 Cinzel,Georgia,serif;margin:0;color:var(--gold2)}
 .sp{flex:1}
 .hb{width:44px;height:44px;border-radius:12px;display:grid;place-items:center}
@@ -211,7 +212,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <body>
 
 <section class="scr on" id="home">
- <div class="top"><img class="lg" src="logo.png" alt=""><h1>ClipER</h1><span class="sp"></span><button class="hb" data-go="help" aria-label="Help"><span class="q">?</span></button></div>
+ <div class="top"><h1 class="appmark">clipER<span class="by">by</span><img class="lg" src="logo.png" alt="Barrington Music"></h1><span class="sp"></span><button class="hb" data-go="help" aria-label="Help"><span class="q">?</span></button></div>
  <div class="body">
   <div class="row" style="padding:0 0 4px"><button class="chip on" data-go="cards"><svg class="i"><use href="#i-card"/></svg>Title cards</button><button class="chip on" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
   <h2>Start <button class="q" data-tip="new">?</button></h2>
@@ -351,6 +352,6 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <script src="app.js"></script>
 <script src="cards-screen.js"></script>
 <script src="brand-screen.js"></script>
-<script>if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
+<script>if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
 </body>
 </html>

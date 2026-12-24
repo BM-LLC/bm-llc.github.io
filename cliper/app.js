@@ -1,4 +1,4 @@
-/* ClipER app (formerly Quick Cut): wires the bricks into the cutting room. Home (templates), editor, sheets, export. */
+/* clipER app (formerly Quick Cut): wires the bricks into the cutting room. Home (templates), editor, sheets, export. */
 {
 const QC = window.QC, ST = QC.store, S = ST.S, E = QC.engine, M = QC.media, X = QC.exporter, C = QC.cards;
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -87,7 +87,7 @@ function tl() {
   if (st) h += `<div class="seg card" style="left:${pad}px;width:${st * P}px">TITLE</div>`;
   S.segs.forEach(s => {
     const c = M.clips[s.clip], L = ST.segLen(s), full = c ? c.dur / S.speed * P : L * P;
-    h += `<div class="seg${sel === s.id ? ' sel' : ''}" data-seg="${s.id}" style="left:${pad + st * P}px;width:${L * P}px;${c && c.strip ? `background-image:url(${c.strip});background-size:${full}px 100%;background-position:${-s.a / S.speed * P}px 0` : ''}">${s.zoom ? `<span class="zb">${s.zoom === 'hands' ? '🖐' : '🙂'}</span>` : ''}</div>`;
+    h += `<div class="seg${sel === s.id ? ' sel' : ''}" data-seg="${s.id}" role="button" aria-label="Clip ${S.segs.indexOf(s) + 1}" style="left:${pad + st * P}px;width:${L * P}px;${c && c.strip ? `background-image:url(${c.strip});background-size:${full}px 100%;background-position:${-s.a / S.speed * P}px 0` : ''}">${s.zoom ? `<span class="zb">${s.zoom === 'hands' ? '🖐' : '🙂'}</span>` : ''}</div>`;
     st += L;
   });
   if (S.parts.end && S.segs.length) h += `<div class="seg card" style="left:${pad + st * P}px;width:${ST.END * P}px">END</div>`;
@@ -459,7 +459,7 @@ function expSheet() {
   sh.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { expQ = +b.dataset.eq; expSheet(); });
   $('xgo').onclick = runExport;
 }
-const base = () => (S.tpl === 'blank' ? 'ClipER' : TM[S.tpl].name).replace(/[^A-Za-z0-9]+/g, '') + '_' + ({ '916': '9x16', '169': '16x9', '45': '4x5', '11': '1x1' })[S.shape];
+const base = () => (S.tpl === 'blank' ? 'clipER' : TM[S.tpl].name).replace(/[^A-Za-z0-9]+/g, '') + '_' + ({ '916': '9x16', '169': '16x9', '45': '4x5', '11': '1x1' })[S.shape];
 async function runExport() {
   const sh = $('sheet'); outFiles = [];
   sh.innerHTML = `<div class="grab"></div><h3>Recording<span class="sp"></span><button class="chip" id="xstop">Stop</button></h3><div class="prog"><i id="xpg"></i></div><div class="time">Keep this screen on.</div>`;

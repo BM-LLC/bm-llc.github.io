@@ -116,7 +116,7 @@
     x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.globalCompositeOperation = 'source-over';
   }
-  E.d = () => ({ ...(QC.templates.find(t => t.id === S.tpl) || QC.templates[0]), name: 'ClipER', brand: S.brand || 'bm', shape: S.shape, pal: S.pal, title: S.title, line2: S.line2, tag: S.tag, capStyle: S.capStyle, showLine2: S.showLine2, port: S.port, day: S.day, portLine: S.portLine, year: S.year, nyePlace: S.nyePlace, endText: S.endText, endLine: S.endLine });
+  E.d = () => ({ ...(QC.templates.find(t => t.id === S.tpl) || QC.templates[0]), name: 'clipER', brand: S.brand || 'bm', shape: S.shape, pal: S.pal, title: S.title, line2: S.line2, tag: S.tag, capStyle: S.capStyle, showLine2: S.showLine2, port: S.port, day: S.day, portLine: S.portLine, year: S.year, nyePlace: S.nyePlace, endText: S.endText, endLine: S.endLine });
 
   function overlays(W, H, t) {
     const d = E.d(), vs = ST.titleLen(), vt = t - vs, P = S.parts; C.applyBrand(d); const o = C.ctxOf(W, H, d, vt, true);

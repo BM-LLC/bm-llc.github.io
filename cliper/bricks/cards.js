@@ -1,5 +1,5 @@
 /* Brick: brand cards. Draws every Barrington Music template piece on a canvas,
-   so what you see is exactly what saves. Used by ClipER, and later by any app
+   so what you see is exactly what saves. Used by clipER, and later by any app
    that needs a title card, name strip, series tag, captions or end card.
    House style: DIN Condensed gold-glow series tag, Avenir Next Heavy 3D name strip,
    Cinzel title with gold caps line and thin gold border, gold logo end card,

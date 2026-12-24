@@ -1,6 +1,6 @@
 // Offline brick for ClipER: keeps this folder's own files so the app opens with no Wi-Fi.
 // Network first, so a new version shows up the next time the phone is online.
-const C = "bm-cliper-1";
+const C = "bm-cliper-2";
 const FILES = ["./", "index.html", "app.js", "cards-screen.js", "brand-screen.js", "logo.png", "manifest.json", "icon-180.png", "icon-192.png",
   "bricks/touch.js", "bricks/brand.js", "bricks/cards.js", "bricks/templates.js", "bricks/store.js", "bricks/media.js", "bricks/audio.js",
   "bricks/engine.js", "bricks/export.js", "bricks/splicer.js", "bricks/save.js"];
