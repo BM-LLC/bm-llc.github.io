@@ -2,7 +2,7 @@
 const APP=location.hash==='#pub'?'/cliper-public/':'/cliper/';
 fetch(APP+'index.html?t='+Date.now()).then(r=>r.text()).then(h=>{
  h=h.replace('<head>','<head><base href="'+APP+'">').replace(/navigator\.serviceWorker\.register/g,'void 0&&navigator.serviceWorker.register');
- h=h.replace('</body>',document.getElementById('panel').textContent+'</body>');
+ h=h.replace('</body>',document.getElementById('panel').textContent.replace('<\\/script>','</'+'script>')+'</body>');
  document.open();document.write(h);document.close();});
 </script><script type="text/plain" id="panel">
 <div id="tp" style="position:fixed;left:0;top:0;z-index:99999;background:#222;color:#fff;font:12px monospace;padding:4px;max-width:100%">
