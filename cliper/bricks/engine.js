@@ -120,6 +120,8 @@
     const v = src || c.v, vw = v.videoWidth || c.w, vh = v.videoHeight || c.h, z = ZOOM[seg.zoom];
     x.save();
     if (z) { x.translate(W * z[1], H * z[2]); x.scale(z[0], z[0]); x.translate(-W * z[1], -H * z[2]); }
+    const k = seg.scale || 1; // his own size from a pinch: bigger or smaller, moved by ox/oy (share of the frame)
+    if (k !== 1 || seg.ox || seg.oy) { x.translate(W / 2 + (seg.ox || 0) * W, H / 2 + (seg.oy || 0) * H); x.scale(k, k); x.translate(-W / 2, -H / 2); }
     if (S.fit === 'fit') {
       tiny.width = Math.max(8, W / 40 | 0); tiny.height = Math.max(8, H / 40 | 0);
       const s0 = Math.max(tiny.width / vw, tiny.height / vh);

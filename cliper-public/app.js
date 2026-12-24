@@ -90,7 +90,7 @@ function tl() {
   if (st) h += `<div class="seg card" style="left:${pad}px;width:${st * P}px">TITLE</div>`;
   S.segs.forEach(s => {
     const c = M.clips[s.clip], L = ST.segLen(s), full = c ? c.dur / S.speed * P : L * P;
-    h += `<div class="seg${sel === s.id ? ' sel' : ''}" data-seg="${s.id}" role="button" aria-label="Clip ${S.segs.indexOf(s) + 1}" style="left:${pad + st * P}px;width:${L * P}px;${c && c.strip ? `background-image:url(${c.strip});background-size:${full}px 100%;background-position:${-s.a / S.speed * P}px 0` : ''}">${s.zoom ? `<span class="zb">${s.zoom === 'hands' ? '🖐' : '🙂'}</span>` : ''}</div>`;
+    h += `<div class="seg${sel === s.id ? ' sel' : ''}" data-seg="${s.id}" role="button" aria-label="Clip ${S.segs.indexOf(s) + 1}" style="left:${pad + st * P}px;width:${L * P}px;${c && c.strip ? `background-image:url(${c.strip});background-size:${full}px 100%;background-position:${-s.a / S.speed * P}px 0` : ''}">${s.zoom ? `<span class="zb">${s.zoom === 'hands' ? '🖐' : '🙂'}</span>` : (s.scale && s.scale !== 1 ? '<span class="zb">⤢</span>' : '')}</div>`;
     st += L;
   });
   if (S.parts.end && S.segs.length) h += `<div class="seg card" style="left:${pad + st * P}px;width:${ST.END * P}px">END</div>`;
@@ -255,7 +255,7 @@ function segAction(a) {
     if (a === 'left' && i > 0) [S.segs[i - 1], S.segs[i]] = [S.segs[i], S.segs[i - 1]];
     if (a === 'right' && i < S.segs.length - 1) [S.segs[i + 1], S.segs[i]] = [S.segs[i], S.segs[i + 1]];
     if (a === 'hands' || a === 'face') S.segs[i].zoom = a;
-    if (a === 'nozoom') S.segs[i].zoom = '';
+    if (a === 'nozoom') { S.segs[i].zoom = ''; delete S.segs[i].scale; delete S.segs[i].ox; delete S.segs[i].oy; }
   });
   E.seek(ST.segStart(sel) + 0.01);
 }
@@ -306,6 +306,55 @@ cv.addEventListener('pointerup', () => {
   else ST.emit();
   drag = null;
 });
+
+/* pinch the video to resize the piece under the playhead: spread = bigger, pinch = smaller.
+   Two fingers also move it. On a laptop: trackpad pinch, or the scroll wheel over the video. */
+const Z_MIN = 0.5, Z_MAX = 4;
+function pieceHere() { const l = ST.locate(Math.min(E.t, ST.total() - 1e-3)); return l && l.kind === 'clip' ? l.seg : null; }
+function zoomAt(seg, k, fx, fy) { // new size k, keeping the spot under (fx, fy) (0..1 of the frame) where it is
+  k = Math.max(Z_MIN, Math.min(Z_MAX, k)); if (Math.abs(k - 1) < 0.04) k = 1;
+  const k0 = seg.scale || 1, ox = seg.ox || 0, oy = seg.oy || 0, r = k / k0;
+  seg.ox = (fx - 0.5) - ((fx - 0.5) - ox) * r; seg.oy = (fy - 0.5) - ((fy - 0.5) - oy) * r; seg.scale = k;
+  if (k === 1 && Math.abs(seg.ox) < 0.02 && Math.abs(seg.oy) < 0.02) { delete seg.scale; delete seg.ox; delete seg.oy; }
+}
+function zoomTip(seg) { const k = (seg && seg.scale) || 1; toast(k === 1 ? 'Full size' : Math.round(k * 100) + '%'); }
+let pinch = null;
+const tFrac = (t, r) => [(t.clientX - r.left) / r.width, (t.clientY - r.top) / r.height];
+cv.addEventListener('touchstart', e => {
+  if (e.touches.length !== 2) return;
+  const seg = pieceHere(); if (!seg) return;
+  e.preventDefault(); drag = null; if (E.playing) E.pause();
+  const r = cv.getBoundingClientRect(), [a, b] = [tFrac(e.touches[0], r), tFrac(e.touches[1], r)];
+  pinch = { seg, r, d0: Math.hypot((a[0] - b[0]) * r.width, (a[1] - b[1]) * r.height), k0: seg.scale || 1, ox0: seg.ox || 0, oy0: seg.oy || 0, cx: (a[0] + b[0]) / 2, cy: (a[1] + b[1]) / 2, started: false };
+}, { passive: false });
+cv.addEventListener('touchmove', e => {
+  if (!pinch || e.touches.length < 2) return; e.preventDefault();
+  const p = pinch, r = p.r, [a, b] = [tFrac(e.touches[0], r), tFrac(e.touches[1], r)];
+  const d = Math.hypot((a[0] - b[0]) * r.width, (a[1] - b[1]) * r.height), cx = (a[0] + b[0]) / 2, cy = (a[1] + b[1]) / 2;
+  if (!p.started) { if (Math.abs(d - p.d0) < 6 && Math.hypot((cx - p.cx) * r.width, (cy - p.cy) * r.height) < 6) return; p.started = true; ST.commit(); }
+  const seg = p.seg; seg.scale = p.k0; seg.ox = p.ox0; seg.oy = p.oy0;
+  zoomAt(seg, p.k0 * d / Math.max(1, p.d0), p.cx, p.cy); // size around where the fingers started
+  seg.ox = (seg.ox || 0) + (cx - p.cx); seg.oy = (seg.oy || 0) + (cy - p.cy); // and follow the fingers
+  if (!seg.scale && (seg.ox || seg.oy)) seg.scale = 1;
+  E.draw();
+}, { passive: false });
+const pinchEnd = e => { if (!pinch) return; if (e.touches.length < 2) { const p = pinch; pinch = null; if (p.started) { ST.emit(); zoomTip(p.seg); } } };
+cv.addEventListener('touchend', pinchEnd); cv.addEventListener('touchcancel', pinchEnd);
+// Safari on a Mac sends its own pinch events from the trackpad
+let gz = null;
+cv.addEventListener('gesturestart', e => { const seg = pieceHere(); if (!seg) return; e.preventDefault(); ST.commit(); const r = cv.getBoundingClientRect(); gz = { seg, k0: seg.scale || 1, ox0: seg.ox || 0, oy0: seg.oy || 0, f: [(e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height] }; });
+cv.addEventListener('gesturechange', e => { if (!gz || pinch) return; e.preventDefault(); const g = gz; g.seg.scale = g.k0; g.seg.ox = g.ox0; g.seg.oy = g.oy0; zoomAt(g.seg, g.k0 * e.scale, g.f[0], g.f[1]); E.draw(); });
+cv.addEventListener('gestureend', e => { if (!gz) return; e.preventDefault(); const s = gz.seg; gz = null; ST.emit(); zoomTip(s); });
+// Chrome/Edge trackpad pinch (arrives as a wheel with Ctrl) and the mouse wheel over the video
+let wz = 0;
+cv.addEventListener('wheel', e => {
+  const seg = pieceHere(); if (!seg) return; e.preventDefault();
+  if (!wz) ST.commit(); clearTimeout(wz); wz = setTimeout(() => { wz = 0; ST.emit(); zoomTip(seg); }, 350);
+  if (E.playing) E.pause();
+  const r = cv.getBoundingClientRect(), dy = e.deltaMode === 1 ? e.deltaY * 16 : e.deltaY;
+  zoomAt(seg, (seg.scale || 1) * Math.exp(-dy * (e.ctrlKey ? 0.01 : 0.0015)), (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height);
+  E.draw();
+}, { passive: false });
 
 /* items and captions */
 function vRange() { const a = ST.titleLen(); return [a, a + ST.videoLen()]; }
