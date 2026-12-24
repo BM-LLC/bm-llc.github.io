@@ -213,7 +213,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <section class="scr on" id="home">
  <div class="top"><h1 class="appmark" aria-label="clipER by Barrington Music"><span class="wm" aria-hidden="true">clip<span class="er">ER</span></span><span class="by" aria-hidden="true">by</span><img class="lg" src="logo.png" alt="Barrington Music"></h1><span class="sp"></span><button class="hb" data-go="help" aria-label="Help"><span class="q">?</span></button></div>
  <div class="body">
-  <div class="row" style="padding:0 0 4px"><button class="chip on" data-go="cards"><svg class="i"><use href="#i-card"/></svg>Title cards</button><button class="chip on" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
+  <div class="row" style="padding:0 0 4px"><button class="chip on" id="resume" data-go="edit" style="display:none"><svg class="i"><use href="#i-vid"/></svg>Keep editing</button><button class="chip on" data-go="cards"><svg class="i"><use href="#i-card"/></svg>Title cards</button><button class="chip on" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
   <h2>Start <button class="q" data-tip="new">?</button></h2>
   <div class="tg" id="tgrid"></div>
  </div>
@@ -351,6 +351,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <script src="app.js"></script>
 <script src="cards-screen.js"></script>
 <script src="brand-screen.js"></script>
+<script src="bricks/keep.js"></script>
 <script>if ("serviceWorker" in navigator && window.top === window && location.protocol === "https:") navigator.serviceWorker.register("sw.js", { updateViaCache: "none" }).then(r => r.update()).catch(() => {});</script>
 </body>
 </html>
