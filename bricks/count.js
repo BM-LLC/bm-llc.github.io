@@ -9,7 +9,7 @@
   const me = document.currentScript, APP = me && me.dataset.app;
   const TO = (me && me.dataset.to) || 'https://www.barringtonmusicri.com/wp-json/bm/v1/count';
   const HOME = ['bm-llc.github.io', 'www.barringtonmusicri.com', 'barringtonmusicri.com'];
-  const TEST = !!(me && me.dataset.test), TRY = /[?&]bm=test(&|$)/.test(location.search); // ?bm=test: count this one load even from a test browser
+  const TEST = !!(me && me.dataset.test), TRY = /[?&]bm=test(&|$)/.test(location.search); // ?bm=test: a test visit. It is kept apart from the real numbers and leaves nothing behind in the browser
   if (!APP || (!TEST && !HOME.includes(location.hostname)) || (!TEST && !TRY && navigator.webdriver)) return; // previews, downloaded copies and robots don't count
 
   /* ---------- what each app counts. on: event, sel or named: what was touched, ok: (optional) did it really happen ---------- */
@@ -39,11 +39,10 @@
     if (q.get('bm') === 'off') { localStorage.setItem(OFF, '1'); say("This device isn't counted"); }
     if (q.get('bm') === 'on') { localStorage.removeItem(OFF); say('This device is counted'); }
     if (localStorage.getItem(OFF) && !TRY) return;
-    all = JSON.parse(localStorage.getItem(KEY) || '{}') || {};
-    localStorage.setItem(KEY, JSON.stringify(all));
+    if (TRY) all = {}; else { all = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; localStorage.setItem(KEY, JSON.stringify(all)); }
   } catch (e) { return; } // no memory in this browser: don't guess, don't count
   const mine = all[APP] || (all[APP] = { n: 0, day: '', did: {} });
-  const keep = () => { try { const now = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; now[APP] = mine; localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {} };
+  const keep = () => { if (TRY) return; try { const now = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; now[APP] = mine; localStorage.setItem(KEY, JSON.stringify(now)); } catch (e) {} };
   function say(t) {
     const show = () => { const d = document.createElement('div'); d.textContent = t; d.setAttribute('role', 'status');
       d.style.cssText = 'position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:2147483647;background:#0b0a0f;color:#e6c875;border:1px solid #c9a84c;border-radius:12px;padding:12px 18px;font:600 16px system-ui,sans-serif';
@@ -52,7 +51,7 @@
   }
 
   function send(b) { // fire and forget: no cookies go along, and a failure never touches the app
-    b.a = APP;
+    b.a = APP; if (TRY) b.t = 1;
     try { fetch(TO, { method: 'POST', mode: 'no-cors', credentials: 'omit', referrerPolicy: 'origin', keepalive: true, headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify(b) }).catch(() => {}); } catch (e) {}
   }
 
