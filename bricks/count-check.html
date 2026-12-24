@@ -1,7 +1,0 @@
-<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex"><title>Counter check</title><pre id="o">checking
-</pre><script>
-(async()=>{const U='https://www.barringtonmusicri.com/wp-json/bm/v1/count',o=document.getElementById('o'),b=s=>JSON.stringify({a:'home',e:'open',v:1,d:'computer',s,t:1});
-for(const [n,t,m] of [['plain','text/plain','cors'],['form','application/x-www-form-urlencoded','cors'],['json','application/json','cors'],['plain-nocors','text/plain','no-cors']]){
- const t0=Date.now();try{const r=await fetch(U,{method:'POST',mode:m,credentials:'omit',referrerPolicy:'origin',headers:{'Content-Type':t},body:b('friend')});const x=m==='cors'?(await r.text()).replace(/<[^>]+>/g,' ').replace(/\s+/g,' ').slice(0,300):'';o.textContent+=n+': '+r.status+' '+r.type+' '+(Date.now()-t0)+'ms '+x+'\n'}catch(e){o.textContent+=n+': failed '+e+' '+(Date.now()-t0)+'ms\n'}}
-o.textContent+='done\n'})()
-</script>
