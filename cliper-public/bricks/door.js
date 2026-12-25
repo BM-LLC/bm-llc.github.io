@@ -33,6 +33,7 @@
 #door .lite{min-height:44px;color:var(--gold2,#e6c875);font-weight:700;justify-self:center;padding:0 14px}
 #door .two{display:flex;justify-content:center;gap:8px;flex-wrap:wrap}#door .lite[hidden]{display:none}#door .lite:disabled{opacity:.45}
 #door .x{width:44px;height:44px;margin:-6px -8px -6px 0;font-size:26px;line-height:1;color:var(--mute,#a7a2b8)}
+[data-door][hidden]{display:none!important}
 @media(min-width:700px),(max-height:480px){#door{align-items:center;padding:12px}#door form{border-bottom:1px solid var(--gold,#c9a84c);border-radius:18px}}`;
   document.head.appendChild(css);
   const el = document.createElement('div'); el.id = 'door'; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'Log in to save');
