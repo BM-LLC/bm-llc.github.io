@@ -38,6 +38,7 @@ a:focus-visible{outline:3px solid var(--gold2);outline-offset:3px}
 .neon b{bottom:6%;font:900 min(9cqw,16cqh)/1.02 Orbitron,system-ui,sans-serif;color:#fff;text-shadow:0 2px 0 #3a0057,0 0 14px #1a0630,0 0 26px #1a0630}
 .gold b{top:11%;font:700 min(17cqw,27cqh)/1 Cinzel,Georgia,serif;color:var(--gold2)}
 b.by{display:flex;justify-content:center;align-items:center;gap:.16em;font-size:min(13.5cqw,25cqh);white-space:nowrap}
+b.by.long{font-size:min(11cqw,22cqh)}
 .er{color:#fff;text-shadow:0 0 .12em rgba(255,255,255,.85),0 0 .3em rgba(255,255,255,.55),0 0 .6em rgba(255,255,255,.3)}b.by small{font-size:.5em}b.by img{width:1.05em;height:1.05em;display:block}
 footer{text-align:center;font-size:14px;color:var(--mute)}
 footer a{display:inline-block;padding:12px 16px}
@@ -58,7 +59,7 @@ footer a{display:inline-block;padding:12px 16px}
 {
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   document.getElementById('apps').innerHTML = window.APPS.map(a =>
-    `<a class="app" href="${esc(a.go)}" aria-label="${esc(a.name)}${a.by ? ' by Barrington Music' : ''}: ${esc(a.line)}"><div class="art ${esc(a.look || 'gold')}"><img class="pic" src="${esc(a.img)}" alt="" draggable="false">${a.by ? `<b class="by">${a.mark === 'er' ? `<span aria-hidden="true">${esc(a.name.replace(/ER$/, ''))}<span class="er">ER</span></span>` : esc(a.name)}<small>by</small><img src="${esc(a.by)}" alt="" draggable="false"></b>` : `<b>${esc(a.name)}</b>`}</div><p>${esc(a.line)}<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p></a>`).join('');
+    `<a class="app" href="${esc(a.go)}" aria-label="${esc(a.name)}${a.by ? ' by Barrington Music' : ''}: ${esc(a.line)}"><div class="art ${esc(a.look || 'gold')}"><img class="pic" src="${esc(a.img)}" alt="" draggable="false">${a.by ? `<b class="by${a.name.length > 6 ? ' long' : ''}">${a.mark === 'er' ? `<span aria-hidden="true">${esc(a.name.replace(/ER$/, ''))}<span class="er">ER</span></span>` : esc(a.name)}<small>by</small><img src="${esc(a.by)}" alt="" draggable="false"></b>` : `<b>${esc(a.name)}</b>`}</div><p>${esc(a.line)}<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></p></a>`).join('');
 }
 </script>
 <script src="/bricks/count.js" data-app="home" async></script>
