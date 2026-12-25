@@ -16,6 +16,7 @@
   const cuts = () => { try { return JSON.stringify(window.QC.store.S.segs.map(s => [s.a, s.b])); } catch (e) { return null; } };
   const RECIPES = {
     home: [{ k: 'go', on: 'click', sel: 'a.app' }],
+    er: [{ k: 'go', on: 'click', sel: 'a.fix', pick: el => el.dataset.id }],
     toybox: [{ k: 'go', on: 'click', sel: 'a[href*="/writersbox"],a[href*="/playpen"]' }],
     cliper: [
       { k: 'add', on: 'change', sel: '#fClip', now: el => el.files && el.files.length > 0 },
@@ -92,7 +93,7 @@
         if (r.on !== t) continue; let hit = el.closest(r.sel || 'button,[role="button"],a'); if (!hit) continue;
         if (r.named && !r.named.test((hit.getAttribute('aria-label') || hit.title || hit.textContent).trim())) continue; // checked right here, never sent
         if (r.now && !r.now(hit)) continue;
-        if (r.pick) { const p = r.pick(); if (p && p !== picked) { picked = p; send({ e: 'pick', k: String(p).slice(0, 16) }); } }
+        if (r.pick) { const p = r.pick(hit); if (p && p !== picked) { picked = p; send({ e: 'pick', k: String(p).slice(0, 16) }); } }
         if (mine.did[r.k]) continue;
         if (r.ok) { const was = r.before(); setTimeout(() => { if (r.ok(was)) step(r.k); }, 400); } else step(r.k);
       }

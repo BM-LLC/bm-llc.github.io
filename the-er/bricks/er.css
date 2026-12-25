@@ -1,0 +1,5 @@
+/* Brick: er. The lit ER, for any page or app in the family.
+   <span class="er">ER</span>            glowing letters, for dark grounds
+   <span class="er plate">ER</span>      the same letters on their own small sign, for light grounds */
+.er{color:#fff;text-shadow:0 0 .1em rgba(255,255,255,.85),0 0 .28em rgba(255,255,255,.5),0 0 .6em rgba(255,255,255,.28)}
+.er.plate{display:inline-block;background:#14121d;border-radius:.2em;padding:.12em .24em .1em;margin-left:.14em;line-height:1}
