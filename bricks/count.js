@@ -30,7 +30,8 @@
     playpen: [{ k: 'play', on: 'click', named: /^play$/i }, { k: 'minute', secs: 60 }, { k: 'five', secs: 300 }]
   };
 
-  RECIPES.cliperpub = RECIPES.cliper; // the public version, counted on its own
+  // the public version, counted on its own. Its login (bricks/door.js) says when someone logged in and when a video really saved
+  RECIPES.cliperpub = [RECIPES.cliper[0], RECIPES.cliper[1], { k: 'login', on: 'er' }, { k: 'save', on: 'er' }];
 
   /* ---------- this browser's own memory (dates only; never sent) ---------- */
   const KEY = 'bm.count', OFF = 'bm.count.off';
@@ -100,6 +101,7 @@
     }, true);
   }
   watch(document);
+  document.addEventListener('er-step', e => { if (recipe.some(r => r.on === 'er' && r.k === e.detail)) step(e.detail); });
   const seen = new WeakSet(); let looks = 0; // the Toy Box apps sit in a frame on our own site
   const frames = () => document.querySelectorAll('iframe').forEach(f => { try { const d = f.contentDocument; if (d && d.URL !== 'about:blank' && !seen.has(d)) { seen.add(d); watch(d); } } catch (e) {} });
   setInterval(() => {

@@ -5,7 +5,7 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>clipER</title>
-<meta name="claude:search" content="clipER is a phone-first video editor with brand kits (several saved brands, ready-made styles, a first-open setup) and a film splicer for trimming, laid out like a film cutting room: add clips from the phone or laptop, slide the film under a gold line and snip with scissors, toss or move pieces, punch in on hands or face, change speed, add captions, text, emoji and stickers, a music bed that dips under talking, and branded studio templates with series tags, name strips, title and end cards. Exports a video file, or one short clip per piece. Also makes title cards and overlays with no footage. Dark editor with gold accents, like CapCut, iMovie or the TikTok editor.">
+<meta name="claude:search" content="clipER is a phone-first video editor with brand kits (several saved brands, ready-made styles, a first-open setup) and a film splicer for trimming, laid out like a film cutting room: add clips from the phone or laptop, slide the film under a gold line and snip with scissors, toss or move pieces, punch in on hands or face, change speed, add captions, text, emoji and stickers, a music bed that dips under talking, and branded studio templates with series tags, name strips, title and end cards. Exports a video file, or one short clip per piece. Also makes title cards and overlays with no footage. Anyone can edit; saving asks for a login by emailed code. Dark editor with gold accents, like CapCut, iMovie or the TikTok editor.">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -304,7 +304,8 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
   <div><b>Export</b>Plays your video once while it records, so keep the screen on. Each piece makes one short branded clip per piece (the Factory).</div>
   <div><b>Title cards</b>Branded cards and overlays with no footage: picture, short video, or the whole set as a ZIP.</div>
   <div><b>Branding</b>Home, then Branding. Keep several brands, pick one to use, or start from a style. Edit runs the setup again. Each project keeps the brand it was made with; switch it under Brand in the editor.</div>
-  <div><b>Privacy</b>Your clips stay on your device. Nothing uploads.</div>
+  <div><b>Log in</b>Only needed to save. <span class="wrap" style="margin:8px 0 0"><button class="chip" data-door="out" hidden>Log out</button><button class="chip" data-door="forget" hidden>Delete my login</button></span></div>
+  <div><b>Privacy</b>Your clips stay on your device. Logging in keeps your email, only to log you in.</div>
  </div></div>
 </section>
 
@@ -350,6 +351,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <script src="bricks/export.js"></script>
 <script src="bricks/splicer.js"></script>
 <script src="bricks/save.js"></script>
+<script src="bricks/door.js" data-app="cliper"></script>
 <script src="app.js"></script>
 <script src="cards-screen.js"></script>
 <script src="brand-screen.js"></script>
