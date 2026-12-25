@@ -184,7 +184,7 @@ input[type=date].in,input[type=time].in{min-width:0;text-align:left}input.in::-w
 .welcome .w{position:relative;padding:44px 24px calc(28px + env(safe-area-inset-bottom));background:var(--m);display:grid;gap:12px;justify-items:start;-webkit-mask:var(--wv) 50% 0/100% 100%;mask:var(--wv) 50% 0/100% 100%;--wv:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none'%3E%3Cpath d='M0 100V7C20 14 34 0 54 3C72 6 84 12 100 3V100Z'/%3E%3C/svg%3E")}
 .welcome .nm{font:800 30px/1 "Barlow Condensed",Barlow,system-ui,sans-serif;letter-spacing:.01em;margin:0}.er{color:#fff;text-shadow:0 0 .1em #ffffffd9,0 0 .28em #ffffff80,0 0 .6em #ffffff47}
 .welcome h1{font-size:clamp(64px,19vw,120px);font-weight:800;line-height:.92}
-.welcome .go{width:min(100%,360px)}
+.welcome .go{width:min(100%,360px);white-space:nowrap}
 @media(min-width:900px){
   .setup{grid-template:none;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.setup .art{height:100dvh;position:sticky;top:0}.form{max-width:600px;padding:0 24px}.body{padding-top:48px}
   .welcome .w{padding:60px max(40px,calc(50vw - 600px)) 48px}.welcome .scene{height:80%}.welcome .btns{display:flex;gap:12px;width:auto}
