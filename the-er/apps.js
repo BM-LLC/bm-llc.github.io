@@ -6,6 +6,7 @@ window.APPS = [
   { id: 'cliper', mess: 'Too many clips', name: 'clipER', er: true, go: 'https://bm-llc.github.io/cliper-public/', img: 'art/cliper.svg' },
   { id: 'writersbox', mess: 'A song stuck in your head', name: 'WritersBox', go: 'https://www.barringtonmusicri.com/writersbox/', img: 'art/writersbox.jpg' },
   { id: 'rhodes', mess: 'You need to get away', name: "We Don't Need Rhodes", go: 'https://bm-llc.github.io/we-dont-need-rhodes/', img: 'art/rhodes.svg' },
+  { id: 'traveler', mess: 'Your trip is all over the place', name: 'TravelER', er: true, go: 'https://bm-llc.github.io/traveler/', img: 'art/traveler.svg' },
   { mess: 'Life is a lot', name: 'LifeER', er: true },
   { mess: "Haven't posted in weeks", name: 'postER', er: true }
 ];
