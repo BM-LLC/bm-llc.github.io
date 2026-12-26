@@ -361,7 +361,10 @@ function vRange() { const a = ST.titleLen(); return [a, a + ST.videoLen()]; }
 function addItem(kind, txt, style) {
   if (!S.segs.length) return toast('Add clips first');
   // starts at the playhead, or where the video starts when the playhead is on the title or end card; never a sliver at the very end
-  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), Math.max(a, b - 3)), it = { id: ST.id(), kind, txt, style, x: 0.5, y: kind === 'text' ? 0.4 : 0.25, size: 1, s, e: Math.min(b, s + 4) };
+  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), Math.max(a, b - 3)), e = Math.min(b, s + 4);
+  let y = kind === 'text' ? 0.3 : 0.2; // above the paused play button; a new one goes under any already showing there
+  while (y < 0.8 && S.items.some(o => o.s < e && o.e > s && Math.abs(o.x - 0.5) < 0.25 && Math.abs(o.y - y) < 0.07)) y += 0.09;
+  const it = { id: ST.id(), kind, txt, style, x: 0.5, y, size: 1, s, e };
   ST.change(S => { S.items.push(it); }); selItem = it.id; E.sel = it.id; showAt(it.s, it.e); return it;
 }
 function showAt(s, e) { if (E.t < s || E.t >= e) { if (E.playing) E.pause(); E.seek(s + 0.05); scrollTo_(); } } // move the playhead so what was just added is on screen
