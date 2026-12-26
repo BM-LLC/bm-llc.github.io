@@ -360,14 +360,16 @@ cv.addEventListener('wheel', e => {
 function vRange() { const a = ST.titleLen(); return [a, a + ST.videoLen()]; }
 function addItem(kind, txt, style) {
   if (!S.segs.length) return toast('Add clips first');
-  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), b - 0.5), it = { id: ST.id(), kind, txt, style, x: 0.5, y: kind === 'text' ? 0.4 : 0.25, size: 1, s, e: Math.min(b, s + 4) };
-  ST.change(S => { S.items.push(it); }); selItem = it.id; E.sel = it.id; return it;
+  // starts at the playhead, or where the video starts when the playhead is on the title or end card; never a sliver at the very end
+  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), Math.max(a, b - 3)), it = { id: ST.id(), kind, txt, style, x: 0.5, y: kind === 'text' ? 0.4 : 0.25, size: 1, s, e: Math.min(b, s + 4) };
+  ST.change(S => { S.items.push(it); }); selItem = it.id; E.sel = it.id; showAt(it.s, it.e); return it;
 }
+function showAt(s, e) { if (E.t < s || E.t >= e) { if (E.playing) E.pause(); E.seek(s + 0.05); scrollTo_(); } } // move the playhead so what was just added is on screen
 function addCap() {
   if (!S.segs.length) return toast('Add clips first');
-  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), b - 0.3), c = { id: ST.id(), s, e: Math.min(b, s + 2.5), text: '' };
+  const [a, b] = vRange(), s = Math.min(Math.max(E.t, a), Math.max(a, b - 2.5)), c = { id: ST.id(), s, e: Math.min(b, s + 2.5), text: '' };
   ST.change(S => { S.caps.push(c); S.caps.sort((x, y) => x.s - y.s); S.parts.cap = 1; }); selCap = c.id;
-  sheet('cap'); setTimeout(() => { const el = document.querySelector(`[data-capt="${c.id}"]`); el && el.focus(); }, 60);
+  showAt(c.s, c.e); sheet('cap'); setTimeout(() => { const el = document.querySelector(`[data-capt="${c.id}"]`); el && el.focus(); }, 60);
 }
 
 /* ---------- tools + sheets ---------- */

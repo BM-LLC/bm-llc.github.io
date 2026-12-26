@@ -147,6 +147,7 @@
   function overlays(W, H, t) {
     const d = E.d(), vs = ST.titleLen(), vt = t - vs, P = S.parts; C.applyBrand(d); const o = C.ctxOf(W, H, d, vt, true);
     E.boxes = [];
+    if (d.fadeIn && vt >= 0 && vt < 1) { x.save(); x.globalAlpha = 1 - vt; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.restore(); } // the video fades in from black; titles, text and captions sit on top
     if (P.letter) C.drawOn(x, W, H, d, 'letter', vt, true);
     if (P.count && vt < 2) C.drawOn(x, W, H, d, 'count', vt * 1.5, true);
     if (P.tag && S.tag) C.drawOn(x, W, H, d, 'tag', vt, true);
@@ -173,7 +174,6 @@
     if (P.head && vt >= 0 && vt < 5) { x.save(); x.globalAlpha = vt > 4.5 ? Math.max(0, (5 - vt) * 2) : 1; C.drawOn(x, W, H, d, 'head', vt, true); x.restore(); }
     if (P.bloop && S.segs.length > 1) { const last = S.segs[S.segs.length - 1], st = ST.segStart(last.id); if (t >= st && t < st + 4) C.drawOn(x, W, H, d, 'bloop', t - st, true); }
     if (P.mark) C.mark(x, o);
-    if (d.fadeIn && vt >= 0 && vt < 1) { x.save(); x.globalAlpha = 1 - vt; x.fillStyle = '#000'; x.fillRect(0, 0, W, H); x.restore(); } // fade in from black
   }
   function draw() {
     const W = x.canvas.width, H = x.canvas.height;
