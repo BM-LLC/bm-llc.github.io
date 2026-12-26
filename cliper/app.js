@@ -456,7 +456,11 @@ let textStyle = 'pop';
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const it = S.items.find(x => x.id === selItem);
-  if (b.id === 'txadd') { const v = $('txin').value.trim(); if (!v) return toast('Type something first'); addItem('text', v, textStyle); return sheet('text'); }
+  if (b.id === 'txadd') { // the text is already on the video while typing; this just finishes it
+    const v = $('txin').value.trim(); if (!v) return toast('Type something first');
+    if (!(it && it.kind === 'text')) addItem('text', v, textStyle); else { it.txt = v; ST.commit(); ST.emit(); }
+    $('txin').blur(); return sheet('text');
+  }
   if (d.txs) { if (it && it.kind === 'text') ST.change(() => { it.style = d.txs; }); else { textStyle = d.txs; sheet('text'); } return; }
   if (d.emo) { addItem('emoji', d.emo); return sheet('emoji'); }
   if (d.stk) { const [s, txt] = STICKERS[+d.stk]; addItem('sticker', txt, s); return sheet('emoji'); }
@@ -492,13 +496,15 @@ $('sheet').addEventListener('input', e => {
   const el = e.target, it = S.items.find(x => x.id === selItem);
   if (el.id === 'itsz' && it) { it.size = +el.value; }
   if (el.id === 'txin' && it && it.kind === 'text') { it.txt = el.value; tl(); }
+  else if (el.id === 'txin' && el.value.trim()) addItem('text', el.value, textStyle); // shows on the video from the first letter, no Add needed (the sheet keeps the box and keyboard)
   if (el.dataset.capt) { const c = S.caps.find(x => x.id === el.dataset.capt); if (c) { c.text = el.value; tl(); } }
   if (el.id && el.id.startsWith('b-') && el.id.slice(2) in S && typeof S[el.id.slice(2)] === 'string') S[el.id.slice(2)] = el.value;
   if (el.id === 'b-tag') S.tag = el.value; if (el.id === 'b-title') S.title = el.value; if (el.id === 'b-line2') S.line2 = el.value;
   if (el.id === 'mvol') S.audio.music = +el.value; if (el.id === 'vvol') { S.audio.voice = +el.value; const vl = $('vlab'); if (vl) vl.textContent = S.audio.voice > 0 ? 'Voice' : 'Voice off'; } if (el.id === 'syncms' && E.setSyncMs) E.setSyncMs(+el.value);
 });
-$('sheet').addEventListener('change', e => { if ((e.target.id || '').startsWith('b-') || ['txin', 'itsz'].includes(e.target.id) || e.target.dataset.capt) { ST.commit(); ST.emit(); } });
-$('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'txin' && $('txadd')) $('txadd').click(); });
+$('sheet').addEventListener('change', e => {
+  if (e.target.id === 'txin') { const it = S.items.find(x => x.id === selItem); if (it && it.kind === 'text' && !it.txt.trim()) { ST.change(S => { S.items = S.items.filter(x => x !== it); }); selItem = null; E.sel = null; } } if ((e.target.id || '').startsWith('b-') || ['txin', 'itsz'].includes(e.target.id) || e.target.dataset.capt) { ST.commit(); ST.emit(); } });
+$('sheet').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'txin') { e.preventDefault(); if ($('txadd')) $('txadd').click(); else e.target.blur(); } });
 
 /* ---------- export (whole video, or the Factory: one file per piece) ---------- */
 let expMode = 'whole', expQ = 1, ctl = {}, outFiles = [];
