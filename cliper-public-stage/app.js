@@ -495,6 +495,8 @@ function openLast() { if (lastSheet === 'text' || lastSheet === 'emoji') { selIt
 function handle() { const h = $('shandle'); if (!h) return; h.style.bottom = (($('tools').offsetHeight || 64) + parseFloat(getComputedStyle($('edit')).paddingBottom || 0) - 11) + 'px'; /* sits on the tool row's top edge, clear of the film */ h.classList.toggle('on', screen === 'edit' && !!lastSheet && !isUp()); }
 addEventListener('resize', () => { if (isUp()) dress($('sheet')); });
 let textStyle = 'pop';
+// tapping a style while typing keeps the keyboard up and the box focused, so the tap lands and the words take the look at once
+['pointerdown', 'mousedown'].forEach(t => $('sheet').addEventListener(t, e => { const a = document.activeElement; if (e.target.closest('.stc') && a && a.tagName === 'INPUT') e.preventDefault(); }));
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const it = S.items.find(x => x.id === selItem);
@@ -503,7 +505,7 @@ $('sheet').addEventListener('click', e => {
     if (!(it && it.kind === 'text')) addItem('text', v, textStyle); else { it.txt = v; ST.commit(); ST.emit(); }
     $('txin').blur(); return sheet('text');
   }
-  if (d.txs) { if (it && it.kind === 'text') ST.change(() => { it.style = d.txs; }); else { textStyle = d.txs; sheet('text'); } return; }
+  if (d.txs) { textStyle = d.txs; if (it && it.kind === 'text') { ST.change(() => { it.style = d.txs; }); $('sheet').querySelectorAll('[data-txs]').forEach(x => x.classList.toggle('on', x.dataset.txs === d.txs)); } else sheet('text'); return; }
   if (d.emo) { addItem('emoji', d.emo); return sheet('emoji'); }
   if (d.stk) { const [s, txt] = STICKERS[+d.stk]; addItem('sticker', txt, s); return sheet('emoji'); }
   if (d.len && it) { const [a, bb] = vRange(); ST.change(() => { if (d.len === 'all') { it.s = a; it.e = bb; } else it.e = Math.min(bb, Math.max(it.s + 0.5, it.e + +d.len)); }); return; }
