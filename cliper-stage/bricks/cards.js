@@ -695,7 +695,7 @@
       x.fillStyle = ONG; x.font = `700 46px ${F.din}`; x.fillText('FRI', X + dw / 2, cy - 14); x.font = `700 28px ${F.din}`; x.fillText('9 PM', X + dw / 2, cy + 26);
       x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.sans}`, 52, bw - dw - 40); x.fillStyle = '#15110a'; x.fillText(name.toUpperCase(), X + dw + 22, cy + 2);
     } else if (GENRES[look]) {
-      const sz = gfit(x, look, name, { alt: 96, punk: 58, indie: 60 }[look] || 72, W - 80); gtext(x, look, name, cx, cy + 2, sz, W * 2, 2);
+      const sz = gfit(x, look, name, { bubble: 104, alt: 132, punk: 84, indie: 92, hiphop: 86, country: 80 }[look] || 80, W - 80); gtext(x, look, name, cx, cy + 2, sz, W * 2, 2);
     } else if (look === 'letter') {
       x.fillStyle = INK; x.fillRect(0, 0, W, 112); x.fillStyle = GOLD; x.fillRect(0, 112, W, 4);
       x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.avn}`, 50, W - 60); x.fillStyle = '#fff'; x.fillText(name.toUpperCase(), 28, 58);
