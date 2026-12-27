@@ -459,7 +459,7 @@
   function head2(x, o, look, txt, sub) {
     const { W, H, u, wide, d, t } = o, a = ease(t / 0.35);
     if (look === 'pov') { // the plain white caption box people type on their own videos
-      const s = (wide ? 4.6 : 5.4) * u, maxW = W * 0.78; x.font = `800 ${s}px ${F.sans}`;
+      const s = (wide ? 5 : 6) * u, maxW = W * 0.8; x.font = `800 ${s}px ${F.sans}`;
       const lines = wrap(x, txt, maxW).slice(0, 3), lw = Math.max(...lines.map(l => x.measureText(l).width)), pad = 2.2 * u, lh = s * 1.22;
       const bw = lw + pad * 2, bh = lines.length * lh + pad * 1.2, X = W / 2 - bw / 2, Y = H * (wide ? 0.1 : 0.13);
       x.globalAlpha = a; x.translate(W / 2, Y); x.scale(0.94 + 0.06 * a, 0.94 + 0.06 * a); x.translate(-W / 2, -Y);
@@ -469,7 +469,7 @@
       return;
     }
     if (look === 'rank') { // big number, the thing it ranks beside it
-      const num = d.tag || '#1', X = 7 * W / 100, base = H * (wide ? 0.84 : 0.8);
+      const num = d.tag || '#1', X = 7 * W / 100, base = H * (wide ? 0.3 : 0.22); // up top, clear of captions
       x.globalAlpha = a; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
       const s1 = (wide ? 14 : 17) * u; x.font = `900 ${s1}px ${F.sans}`; const nw = x.measureText(num).width;
       x.lineWidth = s1 * 0.1; x.strokeStyle = '#000'; x.strokeText(num, X - (1 - a) * 6 * u, base); x.fillStyle = GOLD; x.fillText(num, X - (1 - a) * 6 * u, base);
@@ -495,7 +495,7 @@
       x.fillStyle = '#fff'; if (!o.video || Math.floor(t * 1.4) % 2 === 0) { x.beginPath(); x.arc(X + 2.4 * u, base - 15 * u + ps * 0.85, 0.8 * u, 0, 7); x.fill(); }
       x.fillText(pl, X + 4 * u, base - 15 * u + ps * 1.17); sp(x, 0);
       fit(x, txt, `900 #px ${F.sans}`, (wide ? 6 : 7) * u, W * 0.84); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 1.2 * u; x.fillText(txt, X, base - 4 * u);
-      if (sub) { fit(x, sub, `600 #px ${F.sans}`, 3.4 * u, W * 0.84); x.fillStyle = 'rgba(255,255,255,.82)'; x.fillText(sub, X, base + 0.6 * u); }
+      if (sub) { fit(x, sub, `600 #px ${F.sans}`, 3.8 * u, W * 0.84); x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(sub, X, base + 1 * u); }
       return;
     }
     if (look === 'lyric') { // one line of the song, lit up word by word
