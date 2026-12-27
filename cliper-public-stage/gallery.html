@@ -12,7 +12,7 @@ function backdrop(x, W, H, i) { // stand-in for footage: a dim room with warm li
 (document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
   QC.templates.filter(t => !t.hidden && !t.group).forEach((t, i) => {
     const [W, H] = C.SIZES[t.shape], cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
-    backdrop(x, W, H, i); C.drawOn(x, W, H, { ...t, brand: QC.brand.useId() }, 'all', 9, false);
+    backdrop(x, W, H, i); const off = document.createElement('canvas'); C.render(off, { ...t, brand: QC.brand.useId() }, 'all', { bg: 'clear', t: 9 }); x.drawImage(off, 0, 0);
     const f = document.createElement('div'); f.className = 'f' + (W > H ? ' w' : ''); f.appendChild(cv); f.insertAdjacentHTML('beforeend', '<span>' + t.name + '</span>'); document.getElementById('g').appendChild(f);
   });
 }, 300));
