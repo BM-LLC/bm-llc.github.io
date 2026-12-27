@@ -263,7 +263,7 @@
   const CAPF = { pop: ['900 #px ' + F.avn, 7.2], glow: ['700 #px ' + F.din, 8], band: ['900 #px ' + F.avn, 5.6], pill: ['900 #px ' + F.avn, 6.2], clean: ['800 #px ' + F.avn, 6.4],
     // the main page looks, as text styles (same faces and colors as their templates)
     big: ['900 #px ' + F.sans, 8], box: ['800 #px ' + F.sans, 5.6], neon: ['400 #px ' + F.script, 8], tape: ['700 #px ' + F.mono, 6.4], serif: [null, 7.6], lyric: ['900 #px ' + F.sans, 7.2],
-    bubble: [null, 7.2], punk: [null, 5.4], indie: [null, 5.6], alt: [null, 8.4], hiphop: [null, 6.2], country: [null, 6.4] };
+    bubble: [null, 7.2], punk: [null, 6.6], indie: [null, 5.6], alt: [null, 8.4], hiphop: [null, 6.2], country: [null, 6.4] };
   const UPPER = { glow: 1, band: 1, big: 1, tape: 1 };
   const capFont = (style, size) => { const P = CAPF[style] || CAPF.pop; return (P[0] || `${FW} #px ${F.cin}`).replace('#', size); };
   function words(x, o, text, style, cx, cy, scale, hi, maxW) {
@@ -411,7 +411,7 @@
       const words = txt.split(/\s+/).filter(Boolean), hi = Math.max(0, Math.min(words.length - 1, d.hiWord == null ? words.length - 1 : d.hiWord));
       const size = (wide ? 7.5 : 9) * u * (0.92 + 0.08 * a), maxW = W * 0.88; x.font = `900 ${size}px ${F.sans}`; x.lineJoin = 'round';
       const lines = []; let cur = [];
-      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
+      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt.toUpperCase()).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
       if (cur.length) lines.push(cur);
       const lh = size * 1.08, top = H * (wide ? 0.16 : 0.15);
       lines.forEach((ln, li) => {
