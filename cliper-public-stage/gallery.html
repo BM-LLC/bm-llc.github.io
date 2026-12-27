@@ -1,16 +1,16 @@
 <!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>clipER looks</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Pacifico&family=Barlow+Condensed:wght@700&family=Nunito+Sans:wght@800;900&display=swap">
-<style>body{margin:0;background:#0b0a12;color:#eee;font:600 13px system-ui;padding:12px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.f{display:grid;gap:4px;text-align:center}.f canvas{width:100%;border-radius:10px;border:1px solid #2a2838}.w{grid-column:span 2}</style></head><body>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Pacifico&family=Barlow+Condensed:wght@700&family=Nunito+Sans:wght@800;900&family=Special+Elite&family=Bungee&family=Rye&display=swap">
+<style>body{margin:0;background:#0b0a12;color:#eee;font:600 13px system-ui;padding:12px}.g{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.f{display:grid;gap:4px;text-align:center}.f canvas{width:100%;border-radius:10px;border:1px solid #2a2838}.w{grid-column:span 3}</style></head><body>
 <div class="g" id="g"></div>
-<script src="bricks/brand.js?v=5"></script><script src="bricks/cards.js?v=5"></script><script src="bricks/creator.js?v=5"></script><script src="bricks/templates.js?v=5"></script>
+<script src="bricks/brand.js?v=12"></script><script src="bricks/cards.js?v=12"></script><script src="bricks/creator.js?v=12"></script><script src="bricks/templates.js?v=12"></script>
 <script>
-const QC = window.QC, C = QC.cards, cols = +(new URLSearchParams(location.search).get('cols') || 3); document.getElementById('g').style.gridTemplateColumns = `repeat(${cols},1fr)`;
+const QC = window.QC, C = QC.cards;
 function backdrop(x, W, H, i) { // stand-in for footage: a dim room with warm light
   const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, ['#2b2233', '#1c2a33', '#33261c', '#232633'][i % 4]); g.addColorStop(1, '#0d0c12'); x.fillStyle = g; x.fillRect(0, 0, W, H);
   const r = x.createRadialGradient(W * 0.6, H * 0.45, 0, W * 0.6, H * 0.45, Math.max(W, H) * 0.5); r.addColorStop(0, 'rgba(255,200,140,.28)'); r.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = r; x.fillRect(0, 0, W, H);
 }
-(C.ready ? C.ready() : Promise.resolve()).then(() => setTimeout(() => {
-  QC.templates.filter(t => !t.hidden && !t.group).forEach((t, i) => {
+(document.fonts ? document.fonts.ready : Promise.resolve()).then(() => setTimeout(() => {
+  QC.templates.filter(t => !t.hidden && t.group !== 'studio').forEach((t, i) => {
     const [W, H] = C.SIZES[t.shape], cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
     backdrop(x, W, H, i); const off = document.createElement('canvas'); C.render(off, { ...t, brand: QC.brand.useId() }, 'all', { bg: 'clear', t: 9 }); x.drawImage(off, 0, 0);
     const f = document.createElement('div'); f.className = 'f' + (W > H ? ' w' : ''); f.appendChild(cv); f.insertAdjacentHTML('beforeend', '<span>' + t.name + '</span>'); document.getElementById('g').appendChild(f);

@@ -7,8 +7,8 @@ const TM = Object.fromEntries(QC.templates.map(t => [t.id, t])); TM.blank = { id
 const tplOf = () => QC.templates.find(t => t.id === S.tpl) || {}, lab = (k, d) => (tplOf().labels || {})[k] || d;
 const SUB = { trip: 'Travel', wise: 'Theory', adv: 'How-to', bio: 'About 45 sec', perf: 'Song take', play: 'Letterhead', social: 'Creative side', portal: 'Voice-over', recap: 'Numbers',
   hook: 'Hook up top', neon: 'Neon glow', clean: 'Clean title', tape: 'Camcorder' };
-const CAPS_BM = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
-const CAPS_ANY = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
+const CAPS_BM = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['bubble', 'Pop'], ['punk', 'Punk'], ['indie', 'Indie'], ['alt', 'Alt'], ['hiphop', 'Hip-Hop'], ['country', 'Country'], ['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
+const CAPS_ANY = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['bubble', 'Pop'], ['punk', 'Punk'], ['indie', 'Indie'], ['alt', 'Alt'], ['hiphop', 'Hip-Hop'], ['country', 'Country'], ['pop', 'Bold'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
 const B = QC.brand, pb = () => B.get(S.brand);
 let CAPSTYLES = CAPS_BM; const capsFor = () => { CAPSTYLES = false ? CAPS_BM : CAPS_ANY; };
 const STICKERS = [['logo', ''], ['gold', 'OUT NOW'], ['live', 'LIVE'], ['purple', 'NEW MUSIC'], ['out', 'LINK IN BIO'], ['gold', 'PART 2'], ['out', 'SWIPE ➜'], ['live', '1 OF 3']];
@@ -64,8 +64,8 @@ function home() {
 const shown = () => QC.templates.filter(t => !t.hidden);
 function tplButtons(kind) {
   const b = t => `<button class="tpb${kind === 'set' && S.tpl === t.id ? ' on' : ''}" data-${kind === 'set' ? 'tplset' : 'new'}="${t.id}" aria-label="${esc(t.name)}"><canvas data-tplbtn="${t.id}" width="520" height="200"></canvas></button>`;
-  const mine = shown().filter(t => !t.group), studio = shown().filter(t => t.group === 'studio');
-  return `<div class="tplg">${mine.map(b).join('')}</div>` + (studio.length ? `<h2 class="grp">Studio</h2><div class="tplg">${studio.map(b).join('')}</div>` : '');
+  const mine = shown().filter(t => !t.group), genre = shown().filter(t => t.group === 'genre'), studio = shown().filter(t => t.group === 'studio');
+  return `<div class="tplg">${mine.map(b).join('')}</div>` + (genre.length ? `<h2 class="grp">Genres</h2><div class="tplg">${genre.map(b).join('')}</div>` : '') + (studio.length ? `<h2 class="grp">Studio</h2><div class="tplg">${studio.map(b).join('')}</div>` : '');
 }
 /* ---------- editor ---------- */
 const cv = $('cv'), stage = $('stage');

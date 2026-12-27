@@ -15,6 +15,13 @@
     { ...base, id: 'lyric', name: 'Lyric Line', look2: 'lyric', title: 'Type one line of your song here', line2: 'Song name', caption: '', labels: { title: 'Lyric', line2: 'Song' } },
     { ...base, id: 'gig', name: 'Gig Night', look2: 'gig', tag: 'FRI 9 PM', title: 'Venue name', line2: 'City', endText: 'See you there', labels: { tag: 'When', title: 'Where', line2: 'City' } },
     { ...base, id: 'clean', name: 'Minimal', look2: 'clean', title: 'How I start my day', line2: 'Day in the life', capStyle: 'clean', hidden: true }, // older projects only
-    { ...base, id: 'along', name: 'Play-Along', btn: 'letter', shape: '169', pieces: ['letter', 'count', 'end', 'all'], parts: ['letter'], title: 'Song title', line2: 'Key of G · 92 BPM', caption: '', capStyle: 'band', labels: { title: 'Song', line2: 'Key and tempo' } }
+    { ...base, id: 'along', name: 'Play-Along', btn: 'letter', shape: '169', pieces: ['letter', 'count', 'end', 'all'], parts: ['letter'], title: 'Song title', line2: 'Key of G · 92 BPM', caption: '', capStyle: 'band', labels: { title: 'Song', line2: 'Key and tempo' } },
+    // by music genre (shown under their own heading)
+    { ...base, group: 'genre', id: 'gpop', name: 'Pop', look2: 'bubble', title: 'New song out Friday', line2: 'Artist name', capStyle: 'bubble', labels: { title: 'Big line', line2: 'Under it' } },
+    { ...base, group: 'genre', id: 'gpunk', name: 'Punk', look2: 'punk', title: 'Basement show tonight', line2: 'All ages', capStyle: 'punk', labels: { title: 'Big line', line2: 'Under it' } },
+    { ...base, group: 'genre', id: 'gindie', name: 'Indie', look2: 'indie', title: 'Recorded this in my bedroom', line2: 'Side A', capStyle: 'indie', labels: { title: 'Title', line2: 'Small label' } },
+    { ...base, group: 'genre', id: 'galt', name: 'Alt', look2: 'alt', title: 'Loud quiet loud', line2: 'New single', capStyle: 'alt', labels: { title: 'Big line', line2: 'Under it' } },
+    { ...base, group: 'genre', id: 'ghiphop', name: 'Hip-Hop', look2: 'hiphop', title: 'Fresh off the press', line2: 'Prod. by me', capStyle: 'hiphop', labels: { title: 'Big line', line2: 'Under it' } },
+    { ...base, group: 'genre', id: 'gcountry', name: 'Country', look2: 'country', title: 'Back road sessions', line2: 'Live from the porch', capStyle: 'country', labels: { title: 'Big line', line2: 'Under it' } }
   ];
 })();
