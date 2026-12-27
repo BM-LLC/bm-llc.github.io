@@ -594,7 +594,7 @@
           x.fillStyle = look[1]; x.textAlign = 'center'; x.fillText(w, 0, size * 0.04);
           if (j === 0) { x.fillStyle = 'rgba(240,228,190,.75)'; x.rotate(-0.5); x.fillRect(-pw / 2 - size * 0.25, -ph / 2 - size * 0.05, size * 0.9, size * 0.28); } // a strip of tape
         } else if (style === 'indie') { // typewriter, lowercase, cream, a soft shadow
-          sp(x, size * 0.04); x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(w, X + size * 0.04, Y + size * 0.05); x.fillStyle = '#f3ead6'; x.fillText(w, X, Y); sp(x, 0);
+          x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(w, X + size * 0.04, Y + size * 0.05); x.fillStyle = '#f3ead6'; x.fillText(w, X, Y);
         } else if (style === 'alt') { // tall letters, split color, sliced
           x.translate(X, Y); x.scale(sx, 1);
           x.globalAlpha *= 0.85; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.07, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.07, 0); x.globalAlpha /= 0.85;
@@ -603,7 +603,7 @@
         } else if (style === 'hiphop') { // blocky, leaning, chrome face over a deep extrude
           x.translate(X, Y); x.transform(1, 0, -0.16, 1, 0, 0);
           const n = Math.max(3, Math.round(size * 0.09)); for (let s = n; s > 0; s--) { x.fillStyle = s === n ? '#000' : DGOLD; x.fillText(w, s * 0.9, s); }
-          const g = x.createLinearGradient(0, -size * 0.5, 0, size * 0.5); g.addColorStop(0, '#fff'); g.addColorStop(0.45, GOLD2); g.addColorStop(0.55, GOLD); g.addColorStop(1, '#fff6d8');
+          const g = x.createLinearGradient(0, -size * 0.5, 0, size * 0.5); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#d4d9e0'); g.addColorStop(0.52, '#7d8590'); g.addColorStop(1, '#f1f3f6'); // chrome
           x.lineWidth = size * 0.06; x.strokeStyle = '#000'; x.strokeText(w, 0, 0); x.fillStyle = g; x.fillText(w, 0, 0);
         } else if (style === 'country') { // cream wood type, dark brown edge
           x.fillStyle = 'rgba(0,0,0,.5)'; x.fillText(w, X + size * 0.05, Y + size * 0.06);
@@ -625,7 +625,7 @@
   const GSIZE = { bubble: 9, punk: 6.6, indie: 6, alt: 11, hiphop: 8.4, country: 8.6 }; // headline size (u) for each genre
   function genreHead(x, o, style, txt, sub) {
     const { W, H, u, wide, t } = o, a = ease(t / 0.35); x.globalAlpha = a;
-    const s = GSIZE[style] * u * (wide ? 0.85 : 1), Y = H * ({ alt: 0.24, hiphop: 0.74, indie: 0.8 }[style] || 0.2);
+    const s = GSIZE[style] * u * (wide ? 0.85 : 1), Y = H * ({ alt: 0.24, hiphop: 0.3, indie: 0.84 }[style] || 0.2);
     if (style === 'indie') { // lower left: a small side label, then the title
       const X = 7 * W / 100; if (sub) { x.save(); x.font = `400 ${3 * u}px ${F.type}`; x.fillStyle = GOLD2; x.textBaseline = 'middle'; x.fillText(sub.toLowerCase(), X, Y - s * 1.1); x.restore(); }
       gtext(x, style, txt, X, Y, s, W * 0.8, u, 'left'); return;
