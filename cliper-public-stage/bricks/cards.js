@@ -599,7 +599,7 @@
           x.translate(X, Y); x.scale(sx, 1);
           x.globalAlpha *= 0.85; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.07, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.07, 0); x.globalAlpha /= 0.85;
           x.fillStyle = '#fff'; x.fillText(w, 0, 0);
-          [[-0.18, 0.1, 1], [0.2, 0.08, -1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size, y0 * size, ww / sx + 2 * size, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size, y0 * size, ww / sx + 2 * size, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.12, 0); x.restore(); });
+          [[-0.16, 0.07, 1], [0.18, 0.06, -1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.08, 0); x.restore(); });
         } else if (style === 'hiphop') { // blocky, leaning, chrome face over a deep extrude
           x.translate(X, Y); x.transform(1, 0, -0.16, 1, 0, 0);
           const n = Math.max(3, Math.round(size * 0.09)); for (let s = n; s > 0; s--) { x.fillStyle = s === n ? '#000' : DGOLD; x.fillText(w, s * 0.9, s); }
