@@ -13,6 +13,7 @@ const B = QC.brand, pb = () => B.get(S.brand);
 let CAPSTYLES = CAPS_BM; const capsFor = () => { CAPSTYLES = pb().id === 'bm' ? CAPS_BM : CAPS_ANY; };
 const STICKERS = [['logo', ''], ['gold', 'NOW ENROLLING'], ['live', 'LIVE'], ['out', 'PRACTICE TIP'], ['purple', 'NEW'], ['gold', 'BOOK A LESSON'], ['out', 'SWIPE ➜'], ['live', '1 OF 3']];
 const EMOJI = '🎸 🎹 🥁 🎤 🎧 🎶 🎼 🔥 🤘 ✨ ⭐ 💯 👏 🙌 😂 😎 🤯 👀 ❤️ 💛 👉 ⬇️ ✅ 🎉'.split(' ');
+let lastSheet = '';
 let screen = 'home', prevScreen = 'home', sel = null, selItem = null, selCap = null, sheetName = '', P = 40;
 
 /* ---------- screens ---------- */
@@ -405,7 +406,8 @@ function sheet(k, keep) {
   const sh = $('sheet'); capsFor();
   if (keep && sh.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // don't redraw under typing
   if (sh.dataset.owner === 'splicer' && QC.splicer.isOpen()) QC.splicer.close();
-  sheetName = k; tools(); if (!k) { if (sh.dataset.owner !== 'cards') sh.classList.remove('on'); E.sel = null; return; }
+  if (k && k !== 'export') lastSheet = k;
+  sheetName = k; tools(); setTimeout(handle, 0); if (!k) { if (sh.dataset.owner !== 'cards') { sh.classList.remove('on'); sh.style.bottom = ''; } E.sel = null; return; }
   sh.dataset.owner = 'edit';
   const it = S.items.find(x => x.id === selItem); let h = '<div class="grab"></div>';
   if (k === 'text') {
@@ -449,9 +451,41 @@ function sheet(k, keep) {
   }
   if (k === 'shape') h += `<h3>Shape</h3><div class="wrap">${[['916', '9:16'], ['169', '16:9'], ['45', '4:5'], ['11', '1:1']].map(([s, l]) => `<button class="chip${S.shape === s ? ' on' : ''}" data-shape="${s}">${l}</button>`).join('')}</div>`;
   if (k === 'tpl') h += `<h3>Template</h3><div class="wrap"><button class="chip${S.tpl === 'blank' ? ' on' : ''}" data-tplset="blank">None</button>${QC.templates.map(t => `<button class="chip${S.tpl === t.id ? ' on' : ''}" data-tplset="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
-  sh.innerHTML = h; sh.classList.add('on');
+  sh.innerHTML = h; sh.classList.add('on'); dress(sh);
 }
 function closeSheet() { sheet(''); }
+/* every menu that slides up can go back down: its own close button, a swipe down, a tap on the video or around it,
+   or its tool again (the menu sits above the tool row, so the tools stay in reach) */
+function dress(sh) {
+  if (!sh.querySelector('.shx') && !E.exporting) sh.insertAdjacentHTML('afterbegin', '<button class="shx" data-shut="1" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button>');
+  sh.style.bottom = screen === 'edit' ? ($('tools').offsetHeight || 0) + 'px' : '';
+}
+const isUp = () => { const sh = $('sheet'); return sh.classList.contains('on') && sh.dataset.owner === 'edit'; };
+function shut() { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); if (sheetName === 'splice' && QC.splicer.isOpen()) QC.splicer.close(); closeSheet(); $('sheet').style.bottom = ''; }
+document.addEventListener('click', e => { if (e.target.closest('[data-shut]')) { e.stopPropagation(); shut(); } }, true);
+$('stage').addEventListener('pointerdown', e => { if (isUp() && e.target !== cv && !e.target.closest('button')) shut(); });
+{ // swipe a menu down to put it away (it follows the finger); swipe up on the tools or the little handle to bring the last one back
+  const sh = $('sheet'), hd = $('shandle'); let y0 = null, x0 = 0, dy = 0;
+  const canPull = t => sh.scrollTop <= 0 && !t.closest('input,textarea,.spl-film,.spl-lever,[type=range],.emo');
+  sh.addEventListener('touchstart', e => { y0 = (e.touches.length === 1 && canPull(e.target)) ? e.touches[0].clientY : null; x0 = y0 == null ? 0 : e.touches[0].clientX; dy = 0; }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (y0 == null) return; dy = e.touches[0].clientY - y0;
+    if (dy > 6 && dy > Math.abs(e.touches[0].clientX - x0)) { sh.style.transition = 'none'; sh.style.transform = `translateY(${dy}px)`; }
+    else if (dy < 0) { y0 = null; sh.style.transition = ''; sh.style.transform = ''; } // scrolling the menu, not pulling it
+  }, { passive: true });
+  sh.addEventListener('touchend', () => {
+    if (y0 == null) return; y0 = null; sh.style.transition = ''; sh.style.transform = '';
+    if (dy > 70 && (isUp() || sh.dataset.owner === 'splicer')) shut();
+  });
+  let u0 = null;
+  const upStart = e => { u0 = !isUp() && screen === 'edit' && lastSheet && e.touches.length === 1 ? e.touches[0].clientY : null; };
+  const upMove = e => { if (u0 != null && e.touches[0].clientY - u0 < -35) { u0 = null; openLast(); } };
+  [$('tools'), hd].forEach(el => { el.addEventListener('touchstart', upStart, { passive: true }); el.addEventListener('touchmove', upMove, { passive: true }); });
+  hd.addEventListener('click', () => { if (!isUp() && lastSheet) openLast(); });
+}
+function openLast() { if (lastSheet === 'text' || lastSheet === 'emoji') { selItem = null; E.sel = null; } if (lastSheet === 'cap') selCap = null; sheet(lastSheet); }
+function handle() { const h = $('shandle'); if (!h) return; h.style.bottom = (($('tools').offsetHeight || 64) + parseFloat(getComputedStyle($('edit')).paddingBottom || 0) - 11) + 'px'; /* sits on the tool row's top edge, clear of the film */ h.classList.toggle('on', screen === 'edit' && !!lastSheet && !isUp()); }
+addEventListener('resize', () => { if (isUp()) dress($('sheet')); });
 let textStyle = 'pop';
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
@@ -520,7 +554,7 @@ function expSheet() {
     <div class="wrap"><button class="chip${expMode === 'whole' ? ' on' : ''}" data-em="whole">Whole video</button><button class="chip${expMode === 'chops' ? ' on' : ''}" data-em="chops">Each piece (${n})</button></div>
     <div class="wrap"><button class="chip${expQ === 1 ? ' on' : ''}" data-eq="1">1080</button><button class="chip${expQ < 1 ? ' on' : ''}" data-eq="0.667">720</button></div>
     <button class="gbtn" id="xgo" style="width:100%">Make ${expMode === 'whole' ? 'video' : n + ' clips'} · ${fmt(expMode === 'whole' ? ST.total() : ST.total() - ST.titleLen() + (n - 1) * (S.parts.end ? ST.END : 0)).replace(/\.\d$/, '')}</button>`;
-  sh.classList.add('on');
+  sh.classList.add('on'); dress(sh);
   sh.querySelectorAll('[data-em]').forEach(b => b.onclick = () => { expMode = b.dataset.em; expSheet(); });
   sh.querySelectorAll('[data-eq]').forEach(b => b.onclick = () => { expQ = +b.dataset.eq; expSheet(); });
   $('xgo').onclick = runExport;
