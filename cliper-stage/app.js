@@ -452,12 +452,27 @@ function sheet(k, keep) {
   sh.innerHTML = h; sh.classList.add('on');
   sh.querySelectorAll('[data-tplbtn]').forEach(c => tplButton(c, c.dataset.tplbtn));
 }
-/* each template's button is drawn in that template's own title look, with its name as the title */
+/* each template's button is drawn in that template's own title look, with its name as the title,
+   cropped in on the words so they read at button size */
 function tplButton(cv, id) {
   const t = TM[id]; if (!t) return;
   const piece = ['title', 'head', 'strip', 'tag', 'letter'].find(p => (t.pieces || []).includes(p) && C.PIECES[p]) || 'all';
   const d = { ...t, shape: '169', title: t.name, line2: SUB[id] || '', tag: t.name, brand: S.brand || (t.brand || 'bm') };
-  try { C.render(cv, d, piece, { bg: 'black', t: 9 }); } catch (e) {}
+  const off = document.createElement('canvas'), K = 2.6;
+  try { C.render(off, d, piece, { bg: 'clear', t: 9 }); } catch (e) { return; }
+  const W = off.width, H = off.height; let sx, sy, sw, sh;
+  if (C.PIECES[piece] && C.PIECES[piece].solid) { sw = W * 0.66; sh = sw / K; sx = (W - sw) / 2; sy = (H - sh) / 2; }
+  else { // find where the words were drawn
+    const im = off.getContext('2d').getImageData(0, 0, W, H).data; let x0 = W, y0 = H, x1 = 0, y1 = 0;
+    for (let y = 0; y < H; y += 4) for (let x = 0; x < W; x += 4) if (im[(y * W + x) * 4 + 3] > 40) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 <= x0) { x0 = 0; y0 = 0; x1 = W; y1 = H; }
+    const pad = W * 0.03; x0 -= pad; y0 -= pad; x1 += pad; y1 += pad;
+    sw = x1 - x0; sh = y1 - y0; if (sw / sh < K) sw = sh * K; else sh = sw / K;
+    sx = (x0 + x1) / 2 - sw / 2; sy = (y0 + y1) / 2 - sh / 2;
+    sx = Math.max(0, Math.min(W - sw, sx)); sy = Math.max(0, Math.min(H - sh, sy));
+  }
+  cv.width = 520; cv.height = 200; const x = cv.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, 520, 200); x.drawImage(off, sx, sy, sw, sh, 0, 0, 520, 200);
 }
 function closeSheet() { sheet(''); }
 let textStyle = 'pop';
