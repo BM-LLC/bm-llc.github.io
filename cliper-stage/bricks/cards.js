@@ -597,9 +597,9 @@
           x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(w, X + size * 0.04, Y + size * 0.05); x.fillStyle = '#f3ead6'; x.fillText(w, X, Y);
         } else if (style === 'alt') { // tall letters, split color, sliced
           x.translate(X, Y); x.scale(sx, 1);
-          x.globalAlpha *= 0.85; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.07, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.07, 0); x.globalAlpha /= 0.85;
-          x.fillStyle = '#fff'; x.fillText(w, 0, 0);
-          [[-0.16, 0.07, 1], [0.18, 0.06, -1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.08, 0); x.restore(); });
+          x.globalAlpha *= 0.7; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.035, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.035, 0); x.globalAlpha /= 0.7;
+          x.lineWidth = size * 0.05; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(w, 0, 0); x.fillStyle = '#fff'; x.fillText(w, 0, 0);
+          [[0.1, 0.04, 1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.05, 0); x.restore(); });
         } else if (style === 'hiphop') { // blocky, leaning, chrome face over a deep extrude
           x.translate(X, Y); x.transform(1, 0, -0.16, 1, 0, 0);
           const n = Math.max(3, Math.round(size * 0.09)); for (let s = n; s > 0; s--) { x.fillStyle = s === n ? '#000' : DGOLD; x.fillText(w, s * 0.9, s); }
@@ -695,7 +695,7 @@
       x.fillStyle = ONG; x.font = `700 46px ${F.din}`; x.fillText('FRI', X + dw / 2, cy - 14); x.font = `700 28px ${F.din}`; x.fillText('9 PM', X + dw / 2, cy + 26);
       x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.sans}`, 52, bw - dw - 40); x.fillStyle = '#15110a'; x.fillText(name.toUpperCase(), X + dw + 22, cy + 2);
     } else if (GENRES[look]) {
-      const sz = gfit(x, look, name, { bubble: 104, alt: 132, punk: 84, indie: 92, hiphop: 86, country: 80 }[look] || 80, W - 80); gtext(x, look, name, cx, cy + 2, sz, W * 2, 2);
+      const sz = gfit(x, look, name, { bubble: 104, alt: 132, punk: 84, indie: 92, hiphop: 86, country: 80 }[look] || 80, look === 'country' ? W - 170 : W - 80); gtext(x, look, name, cx, cy + 2, sz, W * 2, 2);
     } else if (look === 'letter') {
       x.fillStyle = INK; x.fillRect(0, 0, W, 112); x.fillStyle = GOLD; x.fillRect(0, 112, W, 4);
       x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.avn}`, 50, W - 60); x.fillStyle = '#fff'; x.fillText(name.toUpperCase(), 28, 58);
