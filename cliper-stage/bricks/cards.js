@@ -627,8 +627,9 @@
     const { W, H, u, wide, t } = o, a = ease(t / 0.35); x.globalAlpha = a;
     const s = GSIZE[style] * u * (wide ? 0.85 : 1), Y = H * ({ alt: 0.24, hiphop: 0.3, indie: 0.84 }[style] || 0.2);
     if (style === 'indie') { // lower left: a small side label, then the title
-      const X = 7 * W / 100; if (sub) { x.save(); x.font = `400 ${3 * u}px ${F.type}`; x.fillStyle = GOLD2; x.textBaseline = 'middle'; x.fillText(sub.toLowerCase(), X, Y - s * 1.1); x.restore(); }
-      gtext(x, style, txt, X, Y, s, W * 0.8, u, 'left'); return;
+      const X = 7 * W / 100, b = gtext(x, style, txt, X, Y, s, W * 0.8, u, 'left');
+      if (sub && b) { x.save(); x.font = `400 ${3.4 * u}px ${F.type}`; x.fillStyle = GOLD2; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillText('— ' + sub.toLowerCase(), X, b[1] - 0.6 * u); x.restore(); }
+      return;
     }
     const b = gtext(x, style, txt, W / 2, Y + (1 - a) * 2 * u, s, W * 0.86, u);
     if (!sub || !b) return;
