@@ -260,12 +260,17 @@
   }
   /* words: draws a line (or lines) of words in one of the caption styles, centred on cx,cy.
      hi = index of the highlighted word. Returns the box it used (for tapping and dragging). */
-  const CAPF = { pop: ['900 #px ' + F.avn, 7.2], glow: ['700 #px ' + F.din, 8], band: ['900 #px ' + F.avn, 5.6], pill: ['900 #px ' + F.avn, 6.2], clean: ['800 #px ' + F.avn, 6.4] };
+  const CAPF = { pop: ['900 #px ' + F.avn, 7.2], glow: ['700 #px ' + F.din, 8], band: ['900 #px ' + F.avn, 5.6], pill: ['900 #px ' + F.avn, 6.2], clean: ['800 #px ' + F.avn, 6.4],
+    // the main page looks, as text styles (same faces and colors as their templates)
+    big: ['900 #px ' + F.sans, 8], box: ['800 #px ' + F.sans, 5.6], neon: ['400 #px ' + F.script, 8], tape: ['700 #px ' + F.mono, 6.4], serif: [null, 7.6], lyric: ['900 #px ' + F.sans, 7.2] };
+  const UPPER = { glow: 1, band: 1, big: 1, tape: 1 };
+  const capFont = (style, size) => { const P = CAPF[style] || CAPF.pop; return (P[0] || `${FW} #px ${F.cin}`).replace('#', size); };
   function words(x, o, text, style, cx, cy, scale, hi, maxW) {
     const { u } = o, P = CAPF[style] || CAPF.pop, size = P[1] * u * (scale || 1);
-    const list = String(text || '').split(/\s+/).filter(Boolean).map(w => style === 'glow' || style === 'band' ? w.toUpperCase() : w);
+    const list = String(text || '').split(/\s+/).filter(Boolean).map(w => UPPER[style] ? w.toUpperCase() : w);
     if (!list.length) return null;
-    x.save(); x.font = P[0].replace('#', size); if (style === 'glow') sp(x, 0.3 * u);
+    if ((style === 'big' || style === 'lyric') && (hi == null || hi < 0)) hi = list.length - 1; // still text: the last word in the brand color
+    x.save(); x.font = capFont(style, size); if (style === 'glow') sp(x, 0.3 * u);
     const lines = []; let cur = [];
     list.forEach(w => { const t = [...cur, w].join(' '); if (x.measureText(t).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push(w); });
     if (cur.length) lines.push(cur);
@@ -275,6 +280,7 @@
       const gap = size * 0.28, ws = ln.map(w => x.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (ln.length - 1);
       let X = cx - tot / 2; const Y = top + li * lh;
       box = [Math.min(box[0], X - u), Math.min(box[1], Y - size * 0.7), Math.max(box[2], X + tot + u), Math.max(box[3], Y + size * 0.7)];
+      if (style === 'box') { x.save(); x.fillStyle = '#fff'; rr(x, X - 1.8 * u, Y - size * 0.75, tot + 3.6 * u, size * 1.5, 1.4 * u); x.fill(); x.restore(); }
       ln.forEach((w, wi) => {
         const now = idx === hi, ww = ws[wi];
         x.save();
@@ -282,12 +288,27 @@
         if (style === 'glow') { x.fillStyle = now ? '#fff' : GOLD2; x.shadowColor = `rgba(${GL},.95)`; x.shadowBlur = 1.6 * u; x.fillText(w, X, Y); }
         if (style === 'band') { x.fillStyle = now ? GOLD : '#000'; x.fillRect(X - 0.8 * u, Y - size * 0.62, ww + 1.6 * u + (wi < ln.length - 1 ? gap : 0), size * 1.24); x.fillStyle = now ? ONG : '#fff'; x.fillText(w, X, Y); }
         if (style === 'pill') { x.fillStyle = now ? GOLD : VIOLET; rr(x, X - 1.2 * u, Y - size * 0.62, ww + 2.4 * u, size * 1.24, 1.6 * u); x.fill(); x.fillStyle = now ? ONG : '#fff'; x.fillText(w, X, Y); }
+        if (style === 'big') { x.lineJoin = 'round'; x.lineWidth = size * 0.16; x.strokeStyle = '#000'; x.strokeText(w, X, Y); x.fillStyle = now ? GOLD : '#fff'; x.fillText(w, X, Y); }
+        if (style === 'box') { x.fillStyle = now ? GOLDL : '#111'; x.fillText(w, X, Y); }
+        if (style === 'neon') { x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = (now ? 3.2 : 2.2) * u; x.fillText(w, X, Y); x.shadowBlur = 1 * u; x.fillText(w, X, Y); }
+        if (style === 'tape') { x.fillStyle = '#000'; x.globalAlpha *= 0.65; x.fillText(w, X + 0.4 * u, Y + 0.4 * u); x.globalAlpha /= 0.65; x.fillStyle = now ? '#fff' : '#ffe14a'; x.fillText(w, X, Y); }
+        if (style === 'serif') { x.fillStyle = now ? GOLD2 : '#fff'; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 1.4 * u; x.fillText(w, X, Y); }
+        if (style === 'lyric') { x.lineJoin = 'round'; x.lineWidth = size * 0.14; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(w, X, Y); x.fillStyle = idx < hi ? '#fff' : now ? GOLD : 'rgba(255,255,255,.5)'; x.fillText(w, X, Y); }
         if (style === 'clean') { x.lineWidth = 0.7 * u; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.strokeText(w, X, Y); x.fillStyle = now ? GOLD2 : '#fff'; x.fillText(w, X, Y); }
         x.restore(); X += ww + gap; idx++;
       });
     });
     x.restore();
     return box;
+  }
+  function styleChip(cv, style, label, d) {
+    applyBrand(d || {}); const W = 280, H = 96; if (cv.width !== W) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d1b26'); g.addColorStop(1, '#0d0c12'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    const P = CAPF[style] || CAPF.pop, t = UPPER[style] ? label.toUpperCase() : label; let u = 46 / P[1];
+    x.font = capFont(style, P[1] * u); if (style === 'glow') sp(x, 0.3 * u); const tw = x.measureText(t).width + (style === 'box' || style === 'pill' ? 4 * u : 0) + (t.split(' ').length - 1) * P[1] * u * 0.28; sp(x, 0);
+    u *= Math.min(1, (W - 28) / Math.max(1, tw));
+    words(x, { u }, label, style, W / 2, H / 2 + 2, 1, -1, W * 2);
   }
   function captions(x, o) {
     const { W, H, wide, d, t } = o, n = String(d.caption || '').split(/\s+/).filter(Boolean).length;
@@ -622,5 +643,5 @@
     new Promise(r => logo.complete && logo.naturalWidth ? r() : (logo.onload = logo.onerror = r)),
     document.fonts ? Promise.all(['400 40px Pacifico', '700 40px Cinzel', '700 40px "Barlow Condensed"', '900 40px "Nunito Sans"', '800 40px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => {}))) : 0
   ]);
-  QC.cards = { badge, render, drawOn, ctxOf, words, sticker, emoji, mark, PIECES, SIZES, get STUDIO() { return STUDIO; }, ready, logo, applyBrand };
+  QC.cards = { badge, styleChip, render, drawOn, ctxOf, words, sticker, emoji, mark, PIECES, SIZES, get STUDIO() { return STUDIO; }, ready, logo, applyBrand };
 })();
