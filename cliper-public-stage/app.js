@@ -386,7 +386,7 @@ const icon = i => i[0] === ':' ? `<span class="em">${i.slice(1)}</span>` : `<svg
 function tools() {
   const clipMode = !!sel && S.segs.some(s => s.id === sel);
   const tb = $('tools'), was = tb.dataset.mode, mode = clipMode ? 'clip' : 'main';
-  tb.innerHTML = (clipMode ? CLIP_TOOLS : TOOLS).map(([k, l, i]) => `<button class="tool${sheetName === k ? ' on' : ''}${k === 'back' ? ' back' : ''}${k === 'toss' ? ' del' : ''}" data-tool="${k}">${icon(i)}${l}</button>`).join('');
+  const html = (clipMode ? CLIP_TOOLS : TOOLS).map(([k, l, i]) => `<button class="tool${sheetName === k ? ' on' : ''}${k === 'back' ? ' back' : ''}${k === 'toss' ? ' del' : ''}" data-tool="${k}">${icon(i)}${l}</button>`).join(''); if (tb._h !== html) { tb.innerHTML = html; tb._h = html; } // same buttons: keep them, so a tap that blurs the typing box still lands
   tb.dataset.mode = mode; if (was !== mode) tb.scrollLeft = 0; // Delete sits first: open the row at its left end
 }
 $('tools').addEventListener('click', e => {
