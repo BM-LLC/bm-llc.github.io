@@ -4,7 +4,7 @@
 (() => {
   const QC = window.QC = window.QC || {};
   const OWNER = 'William Malloy · Owner/Instructor';
-  QC.templates = [
+  const STUDIO = [
     // Final Cut house style (SOUNDwise/SOUND advice): gold-glow series tag, two-line lower third with the logo badge,
     // faint logo, 108% crop, Teal & Orange at 25%, gold logo end card with phone and site.
     { id: 'wise', name: 'SOUNDwise', pal: 'gold', shape: '169', pieces: ['title', 'tag', 'strip', 'cap', 'end', 'all'], parts: ['tag', 'strip', 'cap'], mark: true,
@@ -22,7 +22,7 @@
     { id: 'perf', name: 'Performance', pal: 'gold', shape: '916', pieces: ['strip', 'bloop', 'cap', 'end', 'all'], parts: ['strip'], mark: true,
       ltStyle: 'name', markStyle: 'bio', endKind: 'book', look: true, lookAmt: 0.25, zoom: 1.15, fadeIn: true,
       tag: '', title: 'William Malloy', line2: 'Greensleeves · Traditional', endText: 'Book a lesson with Will', caption: '', capStyle: 'pop' },
-    { id: 'play', name: 'Play-Along', pal: 'gold', shape: '169', pieces: ['letter', 'count', 'end', 'all'], parts: ['letter'], mark: false,
+    { id: 'play', name: 'Studio Play-Along', pal: 'gold', shape: '169', pieces: ['letter', 'count', 'end', 'all'], parts: ['letter'], mark: false,
       tag: '', title: 'Song title', line2: '', caption: '', capStyle: 'band' },
     { id: 'social', name: 'Social Clip', pal: 'purple', shape: '916', pieces: ['tag', 'cap', 'end', 'all'], parts: ['tag', 'cap'], mark: true,
       tag: 'STUDIO LIFE', title: '', line2: '', caption: 'Type a caption here', capStyle: 'pop' },
@@ -38,4 +38,6 @@
         ['Day 6', 'Livorno', 'Jan 1 · Buon anno · Pisa & Florence'], ['Day 7', 'Livorno', 'Jan 2 · Tuscany'], ['Day 8', 'Rome', 'Jan 3 · Civitavecchia · Ciao!']],
       caption: 'Type a caption here', capStyle: 'pop' }
   ];
+  // the creator + musician set first; his studio templates stay, in their own group, in this copy only
+  QC.templates = [...QC.creatorTemplates, ...STUDIO.map(t => ({ ...t, group: 'studio' }))];
 })();

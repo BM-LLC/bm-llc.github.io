@@ -1,7 +1,7 @@
 /* Title cards screen: branded cards and overlays with no footage. Uses the same cards and templates
    bricks as the editor, so a card made here matches the video exactly. */
 {
-const QC = window.QC, C = QC.cards, T = QC.templates, TM = Object.fromEntries(T.map(t => [t.id, t]));
+const QC = window.QC, C = QC.cards, T = QC.templates.filter(t => !t.hidden), TM = Object.fromEntries(T.map(t => [t.id, t]));
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const SHAPES = [['916', '9:16'], ['169', '16:9'], ['45', '4:5'], ['11', '1:1']];
 const CAPS_BM = [['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']], CAPS_ANY = [['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];

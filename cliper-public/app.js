@@ -4,14 +4,14 @@ const QC = window.QC, ST = QC.store, S = ST.S, E = QC.engine, M = QC.media, X = 
 const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const fmt = s => { s = Math.max(0, s); const m = Math.floor(s / 60); return m + ':' + (s % 60).toFixed(1).padStart(4, '0'); };
 const TM = Object.fromEntries(QC.templates.map(t => [t.id, t])); TM.blank = { id: 'blank', name: 'New project' };
-const tplOf = () => QC.templates.find(t => t.id === S.tpl) || {};
+const tplOf = () => QC.templates.find(t => t.id === S.tpl) || {}, lab = (k, d) => (tplOf().labels || {})[k] || d;
 const SUB = { trip: 'Travel', wise: 'Theory', adv: 'How-to', bio: 'About 45 sec', perf: 'Song take', play: 'Letterhead', social: 'Creative side', portal: 'Voice-over', recap: 'Numbers',
   hook: 'Hook up top', neon: 'Neon glow', clean: 'Clean title', tape: 'Camcorder' };
-const CAPS_BM = [['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
-const CAPS_ANY = [['pop', 'Pop'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
+const CAPS_BM = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['bubble', 'Pop'], ['punk', 'Punk'], ['indie', 'Indie'], ['alt', 'Alt'], ['hiphop', 'Hip-Hop'], ['country', 'Country'], ['pop', 'Gold pop'], ['glow', 'Series glow'], ['band', 'Letterhead'], ['pill', 'Purple pill'], ['clean', 'Clean']];
+const CAPS_ANY = [['big', 'Big Words'], ['box', 'POV'], ['neon', 'Glow Sign'], ['tape', 'Session Tape'], ['serif', 'New Single'], ['lyric', 'Lyric Line'], ['bubble', 'Pop'], ['punk', 'Punk'], ['indie', 'Indie'], ['alt', 'Alt'], ['hiphop', 'Hip-Hop'], ['country', 'Country'], ['pop', 'Bold'], ['glow', 'Glow'], ['band', 'Band'], ['pill', 'Pill'], ['clean', 'Clean']];
 const B = QC.brand, pb = () => B.get(S.brand);
 let CAPSTYLES = CAPS_BM; const capsFor = () => { CAPSTYLES = false ? CAPS_BM : CAPS_ANY; };
-const STICKERS = [['logo', ''], ['gold', 'NOW ENROLLING'], ['live', 'LIVE'], ['out', 'PRACTICE TIP'], ['purple', 'NEW'], ['gold', 'BOOK A LESSON'], ['out', 'SWIPE ➜'], ['live', '1 OF 3']];
+const STICKERS = [['logo', ''], ['gold', 'OUT NOW'], ['live', 'LIVE'], ['purple', 'NEW MUSIC'], ['out', 'LINK IN BIO'], ['gold', 'PART 2'], ['out', 'SWIPE ➜'], ['live', '1 OF 3']];
 const EMOJI = '🎸 🎹 🥁 🎤 🎧 🎶 🎼 🔥 🤘 ✨ ⭐ 💯 👏 🙌 😂 😎 🤯 👀 ❤️ 💛 👉 ⬇️ ✅ 🎉'.split(' ');
 let lastSheet = '';
 let screen = 'home', prevScreen = 'home', sel = null, selItem = null, selCap = null, sheetName = '', P = 40;
@@ -56,14 +56,17 @@ QC.toast = toast;
 /* ---------- home ---------- */
 function home() {
   $('tgrid').innerHTML = (S.segs.length ? `<button class="tc big" data-go="edit"><div class="mf"><svg class="i" style="width:56px;height:56px;color:var(--gold2)"><use href="#i-cut"/></svg></div><div><b>Back to your edit</b><small>${esc(TM[S.tpl].name)} · ${S.segs.length} piece${S.segs.length > 1 ? 's' : ''}</small></div></button>` : '') +
-    `<button class="tc big" data-new="blank"><div class="mf"><svg class="i" style="width:64px;height:64px;color:var(--gold2)"><use href="#i-plus"/></svg></div><div><b>New project</b><small>Blank · add clips</small></div></button>` + QC.templates.map(t => `<button class="tc" data-new="${t.id}"><div class="mf"><canvas data-mini="${t.id}"></canvas></div><div><b>${esc(t.name)}</b><small>${SUB[t.id] || ''}</small></div></button>`).join('');
-  document.querySelectorAll('[data-mini]').forEach(cv => {
-    const d = { ...TM[cv.dataset.mini] }, piece = d.pieces.includes('title') ? 'title' : 'all';
-    C.render(cv, d, piece, { bg: 'black' });
-    const r = cv.width / cv.height; cv.style.width = (r > 0.8 ? 134 : 100 * r * 1.66 | 0) + 'px';
-  });
+    `<button class="tc big" data-new="blank"><div class="mf"><svg class="i" style="width:64px;height:64px;color:var(--gold2)"><use href="#i-plus"/></svg></div><div><b>New project</b><small>Blank · add clips</small></div></button>` + tplButtons('new');
+  $('tgrid').querySelectorAll('[data-tplbtn]').forEach(c => C.badge(c, { ...TM[c.dataset.tplbtn], brand: B.useId ? B.useId() : S.brand }));
 }
 
+/* every template button is drawn as that template's own title, in its own look */
+const shown = () => QC.templates.filter(t => !t.hidden);
+function tplButtons(kind) {
+  const b = t => `<button class="tpb${kind === 'set' && S.tpl === t.id ? ' on' : ''}" data-${kind === 'set' ? 'tplset' : 'new'}="${t.id}" aria-label="${esc(t.name)}"><canvas data-tplbtn="${t.id}" width="520" height="200"></canvas></button>`;
+  const mine = shown().filter(t => !t.group), genre = shown().filter(t => t.group === 'genre'), studio = shown().filter(t => t.group === 'studio');
+  return `<div class="tplg">${mine.map(b).join('')}</div>` + (genre.length ? `<h2 class="grp">Genres</h2><div class="tplg">${genre.map(b).join('')}</div>` : '') + (studio.length ? `<h2 class="grp">Studio</h2><div class="tplg">${studio.map(b).join('')}</div>` : '');
+}
 /* ---------- editor ---------- */
 const cv = $('cv'), stage = $('stage');
 E.mount(cv);
@@ -401,6 +404,8 @@ $('tools').addEventListener('click', e => {
 const sw = (k, on, l) => `<div class="tgl">${l}<button class="sw${on ? ' on' : ''}" data-sw="${k}" aria-label="${l}"></button></div>`;
 const lenRow = id => `<div class="wrap"><button class="chip" data-len="-1">− 1 sec</button><button class="chip" data-len="1">+ 1 sec</button><button class="chip" data-len="all">Whole video</button><button class="chip" data-del="${id}"><svg class="i"><use href="#i-trash"/></svg>Delete</button></div>`;
 function logoChip() { const b = pb(), l = B.logoImg(b); return l ? `<img src="${esc(l.src)}" alt="Logo" style="width:28px;max-height:28px;object-fit:contain">` : `<span class="mono">${esc(B.initials(b))}</span>`; }
+// one sideways row of styles, each drawn in its own look (the same drawing the video uses)
+const styleRow = (key, cur) => `<div class="strow">${CAPSTYLES.map(([s, l]) => `<button class="stc${cur === s ? ' on' : ''}" data-${key}="${s}" aria-label="${esc(l)}"><canvas data-stc="${s}" data-lab="${esc(l)}" width="280" height="96"></canvas></button>`).join('')}</div>`;
 const dot = c => `<i class="dot" style="background:${esc(c)}"></i>`;
 function sheet(k, keep) {
   const sh = $('sheet'); capsFor();
@@ -414,7 +419,7 @@ function sheet(k, keep) {
     h += `<h3>Text<span class="sp"></span></h3>`;
     if (it && it.kind === 'text') h += `<div class="r2"><input id="txin" maxlength="80" value="${esc(it.txt)}"></div>`;
     else h += `<div class="r2"><input id="txin" maxlength="80" placeholder="Type here"><button class="gbtn" id="txadd">Add</button></div>`;
-    h += `<div class="wrap">${CAPSTYLES.map(([s, l]) => `<button class="chip${(it && it.kind === 'text' ? it.style : textStyle) === s ? ' on' : ''}" data-txs="${s}">${l}</button>`).join('')}</div>`;
+    h += styleRow('txs', it && it.kind === 'text' ? it.style : textStyle);
     if (it && it.kind === 'text') h += `<div class="sl">Size<input type="range" id="itsz" min="0.4" max="2.5" step="0.05" value="${it.size}"></div>` + lenRow(it.id);
   }
   if (k === 'emoji') {
@@ -425,7 +430,7 @@ function sheet(k, keep) {
   }
   if (k === 'cap') {
     h += `<h3>Captions<span class="sp"></span><button class="gbtn" id="capadd" aria-label="Add a caption"><svg class="i"><use href="#i-plus"/></svg></button><button class="q" data-tip="cap">?</button></h3>
-      ${sw('cap', S.parts.cap, 'Show')}<div class="wrap" style="margin-top:10px">${CAPSTYLES.map(([s, l]) => `<button class="chip${S.capStyle === s ? ' on' : ''}" data-caps="${s}">${l}</button>`).join('')}</div>
+      ${sw('cap', S.parts.cap, 'Show')}<div style="margin-top:10px">${styleRow('caps', S.capStyle)}</div>
       ${S.caps.map(c => `<div class="r2"><button class="chip${selCap === c.id ? ' on' : ''}" data-capgo="${c.id}" style="min-width:64px">${fmt(c.s).replace(/\.\d$/, '')}</button><input data-capt="${c.id}" value="${esc(c.text)}" placeholder="Type the words"><button class="chip" data-capdel="${c.id}" aria-label="Delete"><svg class="i"><use href="#i-trash"/></svg></button></div>`).join('')}`;
   }
   if (k === 'music') {
@@ -441,17 +446,20 @@ function sheet(k, keep) {
   if (k === 'brand') {
     h += `<h3>Brand · ${esc(S.tpl === 'blank' ? 'none' : TM[S.tpl].name)}<span class="sp"></span><button class="q" data-tip="brand">?</button></h3>
       ${S.pal === 'trip' ? `<div class="wrap">${[['title', 'Trip card'], ['port', 'Port card'], ['nye', "New Year's"]].map(([k, l]) => `<button class="chip${S.titleKind === k ? ' on' : ''}" data-tk="${k}">${l}</button>`).join('')}</div>
-      <div class="r2"><input id="b-title" placeholder="Trip title" value="${esc(S.title)}"></div><div class="r2"><input id="b-tag" placeholder="Top line" value="${esc(S.tag)}"></div><div class="r2"><input id="b-line2" placeholder="Second line" value="${esc(S.line2)}"></div>
+      <div class="r2"><input id="b-title" placeholder="Trip title" value="${esc(S.title)}"></div><div class="r2"><input id="b-tag" placeholder="Top line" value="${esc(S.tag)}"></div><div class="r2"><input id="b-line2" placeholder="${esc(lab('line2', 'Second line'))}" value="${esc(S.line2)}"></div>
       <div class="wrap">${(TM[S.tpl].stops || []).map((s, i) => `<button class="chip${S.day === s[0] && S.port === s[1] ? ' on' : ''}" data-stop="${i}">${esc(s[0] === 'Dec 26' ? '✈ Dec 26' : s[0].replace('Day ', 'D'))} ${esc(s[1])}</button>`).join('')}</div>
       <div class="r2"><input id="b-day" placeholder="Day" value="${esc(S.day)}"><input id="b-port" placeholder="Port" value="${esc(S.port)}"></div><div class="r2"><input id="b-portLine" placeholder="Port line" value="${esc(S.portLine)}"></div><div class="r2"><input id="b-nyePlace" placeholder="New Year's place" value="${esc(S.nyePlace)}"></div><div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>`
       : `<div class="wrap">${B.list().map(b => `<button class="chip${b.id === pb().id ? ' on' : ''}" data-pbrand="${b.id}">${dot(b.main)}${esc(b.name || 'Untitled')}</button>`).join('')}<button class="chip" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
       <div class="wrap"><button class="chip${S.pal !== 'purple' ? ' on' : ''}" data-pal="gold">${false ? 'Gold + white' : dot(pb().main) + 'Light'}</button><button class="chip${S.pal === 'purple' ? ' on' : ''}" data-pal="purple">${false ? 'Black + purple' : dot(pb().second) + 'Dark'}</button></div>
-      <div class="r2"><input id="b-tag" placeholder="Series tag" value="${esc(S.tag)}"></div><div class="r2"><input id="b-title" placeholder="Title" value="${esc(S.title)}"></div><div class="r2"><input id="b-line2" placeholder="Second line" value="${esc(S.line2)}"></div>${tplOf().endKind === 'book' || tplOf().endKind === 'social' ? `<div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>` : ''}`}
+      <div class="r2"><input id="b-tag" placeholder="${esc(lab('tag', 'Series tag'))}" value="${esc(S.tag)}"></div><div class="r2"><input id="b-title" placeholder="${esc(lab('title', 'Title'))}" value="${esc(S.title)}"></div><div class="r2"><input id="b-line2" placeholder="${esc(lab('line2', 'Second line'))}" value="${esc(S.line2)}"></div>${tplOf().endKind === 'book' || tplOf().endKind === 'social' ? `<div class="r2"><input id="b-endText" placeholder="End card" value="${esc(S.endText)}"><input id="b-endLine" placeholder="End line" value="${esc(S.endLine)}"></div>` : ''}`}
       ${sw('title', S.parts.title, 'Title card')}${sw('end', S.parts.end, 'End card')}${sw('tag', S.parts.tag, 'Series tag')}${sw('strip', S.parts.strip, 'Name strip')}${sw('mark', S.parts.mark, 'Logo')}${sw('look', S.look, 'Warm look')}${sw('fit', S.fit === 'fit', 'Show whole frame')}${S.tpl === 'play' ? sw('letter', S.parts.letter, 'Letterhead') + sw('count', S.parts.count, 'Count-in') : ''}${(tplOf().pieces || []).includes('bloop') ? sw('bloop', S.parts.bloop, 'Bloopers at the end') : ''}${(tplOf().pieces || []).includes('head') ? sw('head', S.parts.head, 'Headline') : ''}`;
   }
   if (k === 'shape') h += `<h3>Shape</h3><div class="wrap">${[['916', '9:16'], ['169', '16:9'], ['45', '4:5'], ['11', '1:1']].map(([s, l]) => `<button class="chip${S.shape === s ? ' on' : ''}" data-shape="${s}">${l}</button>`).join('')}</div>`;
-  if (k === 'tpl') h += `<h3>Template</h3><div class="wrap"><button class="chip${S.tpl === 'blank' ? ' on' : ''}" data-tplset="blank">None</button>${QC.templates.map(t => `<button class="chip${S.tpl === t.id ? ' on' : ''}" data-tplset="${t.id}">${esc(t.name)}</button>`).join('')}</div>`;
+  if (k === 'tpl') h += `<h3>Template</h3><div class="wrap" style="margin-bottom:8px"><button class="chip${S.tpl === 'blank' ? ' on' : ''}" data-tplset="blank">None</button></div>${tplButtons('set')}`;
   sh.innerHTML = h; sh.classList.add('on'); dress(sh);
+  sh.querySelectorAll('[data-tplbtn]').forEach(c => C.badge(c, { ...TM[c.dataset.tplbtn], brand: S.brand }));
+  sh.querySelectorAll('[data-stc]').forEach(c => C.styleChip(c, c.dataset.stc, c.dataset.lab, { brand: S.brand }));
+  sh.querySelectorAll('.stc.on').forEach(b => { const r = b.parentNode; r.scrollLeft = b.offsetLeft - r.clientWidth / 2 + b.offsetWidth / 2; }); // the style in use sits in view
 }
 function closeSheet() { sheet(''); }
 /* every menu that slides up can go back down: its own close button, a swipe down, a tap on the video or around it,
@@ -487,6 +495,8 @@ function openLast() { if (lastSheet === 'text' || lastSheet === 'emoji') { selIt
 function handle() { const h = $('shandle'); if (!h) return; h.style.bottom = (($('tools').offsetHeight || 64) + parseFloat(getComputedStyle($('edit')).paddingBottom || 0) - 11) + 'px'; /* sits on the tool row's top edge, clear of the film */ h.classList.toggle('on', screen === 'edit' && !!lastSheet && !isUp()); }
 addEventListener('resize', () => { if (isUp()) dress($('sheet')); });
 let textStyle = 'pop';
+// tapping a style while typing keeps the keyboard up and the box focused, so the tap lands and the words take the look at once
+['pointerdown', 'mousedown'].forEach(t => $('sheet').addEventListener(t, e => { const a = document.activeElement; if (e.target.closest('.stc') && a && a.tagName === 'INPUT') e.preventDefault(); }));
 $('sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   const it = S.items.find(x => x.id === selItem);
@@ -495,7 +505,7 @@ $('sheet').addEventListener('click', e => {
     if (!(it && it.kind === 'text')) addItem('text', v, textStyle); else { it.txt = v; ST.commit(); ST.emit(); }
     $('txin').blur(); return sheet('text');
   }
-  if (d.txs) { if (it && it.kind === 'text') ST.change(() => { it.style = d.txs; }); else { textStyle = d.txs; sheet('text'); } return; }
+  if (d.txs) { textStyle = d.txs; if (it && it.kind === 'text') { ST.change(() => { it.style = d.txs; }); $('sheet').querySelectorAll('[data-txs]').forEach(x => x.classList.toggle('on', x.dataset.txs === d.txs)); } else sheet('text'); return; }
   if (d.emo) { addItem('emoji', d.emo); return sheet('emoji'); }
   if (d.stk) { const [s, txt] = STICKERS[+d.stk]; addItem('sticker', txt, s); return sheet('emoji'); }
   if (d.len && it) { const [a, bb] = vRange(); ST.change(() => { if (d.len === 'all') { it.s = a; it.e = bb; } else it.e = Math.min(bb, Math.max(it.s + 0.5, it.e + +d.len)); }); return; }

@@ -93,8 +93,8 @@ function step() {
     <h3 class="su-l">Second</h3><div class="wrap">${sw(B.SWATCH, b.second, 'csecond')}</div>
     <h3 class="su-l">Background</h3><div class="wrap">${sw(B.DARKS, b.dark, 'cdark')}</div>`;
   if (k === 'font') h = `<div class="ftg">${Object.entries(B.FONTS).map(([id, f]) => `<button class="ft${b.font === id ? ' on' : ''}" data-font="${id}"><span style="${esc(`font:${f[2]} 24px/1.1 ${f[1]}`)}">${esc(b.name || 'Aa Bb')}</span><small>${f[0]}</small></button>`).join('')}</div>`;
-  if (k === 'contact') h = `<div class="r2"><input id="su-phone" maxlength="30" inputmode="tel" placeholder="Phone" value="${esc(b.phone)}"></div>
-    <div class="r2"><input id="su-site" maxlength="60" inputmode="url" placeholder="Website" value="${esc(b.site)}"></div><p class="hint">For the end card. Both optional.</p>`;
+  if (k === 'contact') h = `<div class="r2"><input id="su-handle" maxlength="40" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="@handle" value="${esc(b.handle || '')}"></div>
+    <div class="r2"><input id="su-site" maxlength="80" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Link" value="${esc(b.site)}"></div><p class="hint">For the end card. Both optional.</p>`;
   if (k === 'done') h = `<h2 class="su-h">${esc(b.name || 'Your brand')}</h2>${mode === 'edit' && b.id === B.useId() ? '' : `<button class="srow" data-usetoggle="1"><span class="sw${draft._use !== false ? ' on' : ''}"></span>Use for new projects</button>`}<p class="hint">Change it any time in Branding.</p>`;
   body.innerHTML = h;
   if (k === 'style') document.querySelectorAll('[data-sthumb2]').forEach(cv => { const s = B.fromStyle(cv.dataset.sthumb2); s.name = B.STYLES.find(x => x.id === cv.dataset.sthumb2).name; paint(cv, s, 'title', 'purple'); });
@@ -103,7 +103,7 @@ function step() {
 }
 function readInputs() {
   const v = id => { const el = $(id); return el ? el.value.trim() : null; };
-  [['su-name', 'name'], ['su-tag', 'tagline'], ['su-owner', 'owner'], ['su-phone', 'phone'], ['su-site', 'site']].forEach(([id, k]) => { const x = v(id); if (x !== null) draft[k] = x; });
+  [['su-name', 'name'], ['su-tag', 'tagline'], ['su-owner', 'owner'], ['su-handle', 'handle'], ['su-site', 'site']].forEach(([id, k]) => { const x = v(id); if (x !== null) draft[k] = x; });
 }
 function next() {
   readInputs();
@@ -131,7 +131,7 @@ $('su-stage').onclick = () => { if (steps[si] === 'done') pv++; preview(true); }
 $('setup').addEventListener('input', e => {
   const t = e.target;
   if (t.dataset.cpick) { draft[{ cmain: 'main', csecond: 'second', cdark: 'dark' }[t.dataset.cpick]] = t.value; preview(); return; }
-  if (t.id === 'su-name' || t.id === 'su-tag' || t.id === 'su-owner' || t.id === 'su-phone' || t.id === 'su-site') { readInputs(); preview(); }
+  if (t.id === 'su-name' || t.id === 'su-tag' || t.id === 'su-owner' || t.id === 'su-handle' || t.id === 'su-site') { readInputs(); preview(); }
 });
 $('setup').addEventListener('change', e => { if (e.target.id === 'su-file' && e.target.files[0]) loadLogo(e.target.files[0]); e.target.dataset.cpick && step(); });
 $('setup').addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); next(); } });
@@ -139,7 +139,7 @@ $('setup').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.pickbm) { draft = JSON.parse(JSON.stringify(B.get('bm'))); B.use('bm'); B.markSeen(); toast('Ready'); cancelAnimationFrame(anim); return QC.go('home'); }
   if (d.own) { si++; return step(); }
-  if (d.sstyle) { const keep = { name: draft.name, tagline: draft.tagline, owner: draft.owner, phone: draft.phone, site: draft.site, logo: draft.logo }; draft = { ...B.fromStyle(d.sstyle), ...keep, id: draft.id }; if (!draft.id) delete draft.id; si++; return step(); }
+  if (d.sstyle) { const keep = { name: draft.name, tagline: draft.tagline, owner: draft.owner, phone: draft.phone, handle: draft.handle, site: draft.site, logo: draft.logo }; draft = { ...B.fromStyle(d.sstyle), ...keep, id: draft.id }; if (!draft.id) delete draft.id; si++; return step(); }
   if (d.logo) { if (d.logo !== 'keep') draft.logo = d.logo; return step(); }
   if (d.cmain) { draft.main = d.cmain; return step(); }
   if (d.csecond) { draft.second = d.csecond; return step(); }

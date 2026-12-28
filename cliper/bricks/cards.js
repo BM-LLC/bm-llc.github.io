@@ -29,7 +29,7 @@
   function applyBrand(d) {
     const QB = QC.brand; if (!QB) return;
     const b = d && d.brandObj || QB.get(d && d.brand || QB.useId()); BR = b;
-    STUDIO = { name: b.name || '', phone: b.phone || '', site: b.site || '', llc: b.llc || b.name || '', addr: b.addr || '', tagline: b.tagline || '' };
+    STUDIO = { name: b.name || '', phone: b.phone || '', handle: b.handle || '', site: b.site || '', llc: b.llc || b.name || '', addr: b.addr || '', tagline: b.tagline || '' };
     const f = QB.font(b); F.cin = b.id === 'bm' ? CIN0 : f[1]; FW = b.id === 'bm' ? '700' : f[2];
     if (b.id === 'bm') {
       GOLD = '#c9a84c'; GOLD2 = '#e6c875'; DGOLD = '#8a6d24'; VIOLET = '#7a5ce0'; INK = '#0b0a0f'; GL = '201,168,76'; GL2 = '230,200,117';
@@ -260,12 +260,19 @@
   }
   /* words: draws a line (or lines) of words in one of the caption styles, centred on cx,cy.
      hi = index of the highlighted word. Returns the box it used (for tapping and dragging). */
-  const CAPF = { pop: ['900 #px ' + F.avn, 7.2], glow: ['700 #px ' + F.din, 8], band: ['900 #px ' + F.avn, 5.6], pill: ['900 #px ' + F.avn, 6.2], clean: ['800 #px ' + F.avn, 6.4] };
+  const CAPF = { pop: ['900 #px ' + F.avn, 7.2], glow: ['700 #px ' + F.din, 8], band: ['900 #px ' + F.avn, 5.6], pill: ['900 #px ' + F.avn, 6.2], clean: ['800 #px ' + F.avn, 6.4],
+    // the main page looks, as text styles (same faces and colors as their templates)
+    big: ['900 #px ' + F.sans, 8], box: ['800 #px ' + F.sans, 5.6], neon: ['400 #px ' + F.script, 8], tape: ['700 #px ' + F.mono, 6.4], serif: [null, 7.6], lyric: ['900 #px ' + F.sans, 7.2],
+    bubble: [null, 7.2], punk: [null, 6.6], indie: [null, 5.6], alt: [null, 8.4], hiphop: [null, 6.2], country: [null, 6.4] };
+  const UPPER = { glow: 1, band: 1, big: 1, tape: 1 };
+  const capFont = (style, size) => { const P = CAPF[style] || CAPF.pop; return (P[0] || `${FW} #px ${F.cin}`).replace('#', size); };
   function words(x, o, text, style, cx, cy, scale, hi, maxW) {
     const { u } = o, P = CAPF[style] || CAPF.pop, size = P[1] * u * (scale || 1);
-    const list = String(text || '').split(/\s+/).filter(Boolean).map(w => style === 'glow' || style === 'band' ? w.toUpperCase() : w);
+    if (GENRES[style]) return String(text || '').trim() ? gtext(x, style, text, cx, cy, size, maxW, u) : null;
+    const list = String(text || '').split(/\s+/).filter(Boolean).map(w => UPPER[style] ? w.toUpperCase() : w);
     if (!list.length) return null;
-    x.save(); x.font = P[0].replace('#', size); if (style === 'glow') sp(x, 0.3 * u);
+    if ((style === 'big' || style === 'lyric') && (hi == null || hi < 0)) hi = list.length - 1; // still text: the last word in the brand color
+    x.save(); x.font = capFont(style, size); if (style === 'glow') sp(x, 0.3 * u);
     const lines = []; let cur = [];
     list.forEach(w => { const t = [...cur, w].join(' '); if (x.measureText(t).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push(w); });
     if (cur.length) lines.push(cur);
@@ -275,6 +282,7 @@
       const gap = size * 0.28, ws = ln.map(w => x.measureText(w).width), tot = ws.reduce((a, b) => a + b, 0) + gap * (ln.length - 1);
       let X = cx - tot / 2; const Y = top + li * lh;
       box = [Math.min(box[0], X - u), Math.min(box[1], Y - size * 0.7), Math.max(box[2], X + tot + u), Math.max(box[3], Y + size * 0.7)];
+      if (style === 'box') { x.save(); x.fillStyle = '#fff'; rr(x, X - 1.8 * u, Y - size * 0.75, tot + 3.6 * u, size * 1.5, 1.4 * u); x.fill(); x.restore(); }
       ln.forEach((w, wi) => {
         const now = idx === hi, ww = ws[wi];
         x.save();
@@ -282,12 +290,28 @@
         if (style === 'glow') { x.fillStyle = now ? '#fff' : GOLD2; x.shadowColor = `rgba(${GL},.95)`; x.shadowBlur = 1.6 * u; x.fillText(w, X, Y); }
         if (style === 'band') { x.fillStyle = now ? GOLD : '#000'; x.fillRect(X - 0.8 * u, Y - size * 0.62, ww + 1.6 * u + (wi < ln.length - 1 ? gap : 0), size * 1.24); x.fillStyle = now ? ONG : '#fff'; x.fillText(w, X, Y); }
         if (style === 'pill') { x.fillStyle = now ? GOLD : VIOLET; rr(x, X - 1.2 * u, Y - size * 0.62, ww + 2.4 * u, size * 1.24, 1.6 * u); x.fill(); x.fillStyle = now ? ONG : '#fff'; x.fillText(w, X, Y); }
+        if (style === 'big') { x.lineJoin = 'round'; x.lineWidth = size * 0.16; x.strokeStyle = '#000'; x.strokeText(w, X, Y); x.fillStyle = now ? GOLD : '#fff'; x.fillText(w, X, Y); }
+        if (style === 'box') { x.fillStyle = now ? GOLDL : '#111'; x.fillText(w, X, Y); }
+        if (style === 'neon') { x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = (now ? 3.2 : 2.2) * u; x.fillText(w, X, Y); x.shadowBlur = 1 * u; x.fillText(w, X, Y); }
+        if (style === 'tape') { x.fillStyle = '#000'; x.globalAlpha *= 0.65; x.fillText(w, X + 0.4 * u, Y + 0.4 * u); x.globalAlpha /= 0.65; x.fillStyle = now ? '#fff' : '#ffe14a'; x.fillText(w, X, Y); }
+        if (style === 'serif') { x.fillStyle = now ? GOLD2 : '#fff'; x.shadowColor = 'rgba(0,0,0,.75)'; x.shadowBlur = 1.4 * u; x.fillText(w, X, Y); }
+        if (style === 'lyric') { x.lineJoin = 'round'; x.lineWidth = size * 0.14; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(w, X, Y); x.fillStyle = idx < hi ? '#fff' : now ? GOLD : 'rgba(255,255,255,.5)'; x.fillText(w, X, Y); }
         if (style === 'clean') { x.lineWidth = 0.7 * u; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.strokeText(w, X, Y); x.fillStyle = now ? GOLD2 : '#fff'; x.fillText(w, X, Y); }
         x.restore(); X += ww + gap; idx++;
       });
     });
     x.restore();
     return box;
+  }
+  function styleChip(cv, style, label, d) {
+    applyBrand(d || {}); const W = 280, H = 96; if (cv.width !== W) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#1d1b26'); g.addColorStop(1, '#0d0c12'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    if (GENRES[style]) { const sz = gfit(x, style, label, 44, W - 40); gtext(x, style, label, W / 2, H / 2 + 2, sz, W * 2, 1.2); return; }
+    const P = CAPF[style] || CAPF.pop, t = UPPER[style] ? label.toUpperCase() : label; let u = 46 / P[1];
+    x.font = capFont(style, P[1] * u); if (style === 'glow') sp(x, 0.3 * u); const tw = x.measureText(t).width + (style === 'box' || style === 'pill' ? 4 * u : 0) + (t.split(' ').length - 1) * P[1] * u * 0.28; sp(x, 0);
+    u *= Math.min(1, (W - 28) / Math.max(1, tw));
+    words(x, { u }, label, style, W / 2, H / 2 + 2, 1, -1, W * 2);
   }
   function captions(x, o) {
     const { W, H, wide, d, t } = o, n = String(d.caption || '').split(/\s+/).filter(Boolean).length;
@@ -379,13 +403,15 @@
   function head(x, o) {
     const { W, H, u, wide, d, t } = o, look = d.look2 || 'hook', txt = d.title || '', sub = d.line2 || '';
     if (!txt && !sub) return;
+    if (GENRES[look]) { x.save(); genreHead(x, o, look, txt, sub); x.restore(); return; }
+    if (LOOKS2.includes(look)) { x.save(); head2(x, o, look, txt, sub); x.restore(); return; }
     x.save(); x.textAlign = 'center'; x.textBaseline = 'middle';
     const a = ease(t / 0.35); x.globalAlpha = a;
     if (look === 'hook') { // big bold words up top, thick outline, one word in the brand color
       const words = txt.split(/\s+/).filter(Boolean), hi = Math.max(0, Math.min(words.length - 1, d.hiWord == null ? words.length - 1 : d.hiWord));
       const size = (wide ? 7.5 : 9) * u * (0.92 + 0.08 * a), maxW = W * 0.88; x.font = `900 ${size}px ${F.sans}`; x.lineJoin = 'round';
       const lines = []; let cur = [];
-      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
+      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt.toUpperCase()).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
       if (cur.length) lines.push(cur);
       const lh = size * 1.08, top = H * (wide ? 0.16 : 0.15);
       lines.forEach((ln, li) => {
@@ -422,7 +448,7 @@
     const { W, H, u, wide, d, t } = o;
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, INK); g.addColorStop(1, PURP1); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = ease(t / 0.4);
-    const l1 = d.endText || 'Follow for more', l2 = d.endLine || STUDIO.site || STUDIO.name || '';
+    const l1 = d.endText || 'Follow for more', l2 = d.endLine || STUDIO.handle || STUDIO.site || STUDIO.name || ''; // the brand's @handle, else its link
     const s1 = fit(x, l1, `900 #px ${F.sans}`, (wide ? 8 : 9.5) * u, W * 0.86); x.fillStyle = '#fff'; x.fillText(l1, W / 2, H * 0.45);
     if (l2) { x.globalAlpha = ease((t - 0.3) / 0.4); const s2 = fit(x, l2, `800 #px ${F.sans}`, (wide ? 4.5 : 5.2) * u, W * 0.8); const w2 = x.measureText(l2).width;
       x.fillStyle = GOLD; rr(x, W / 2 - w2 / 2 - 3 * u, H * 0.45 + s1 * 0.9 - s2 * 0.8, w2 + 6 * u, s2 * 1.6, s2 * 0.8); x.fill(); x.fillStyle = ONG; x.fillText(l2, W / 2, H * 0.45 + s1 * 0.9); }
@@ -438,7 +464,7 @@
     x.font = `italic 600 ${2.6 * u}px ${F.geo}`; x.fillStyle = GOLD2; x.fillText(STUDIO.tagline, W - 3 * W / 100, bh / 2 + 1.8 * u);
     x.fillStyle = QC.brand ? QC.brand.rgba(INK, 0.88) : 'rgba(11,10,15,.88)'; x.fillRect(0, H - fh, W, fh);
     x.textAlign = 'center'; x.font = `800 ${2.8 * u}px ${F.avn}`;
-    const a = (STUDIO.llc || '') + '   ', b = [STUDIO.addr, STUDIO.phone, STUDIO.addr ? '' : STUDIO.site].filter(Boolean).join(' · '), wa = x.measureText(a).width;
+    const a = d.line2 ? '' : (STUDIO.llc || '') + '   ', b = d.line2 || [STUDIO.addr, STUDIO.phone, STUDIO.addr ? '' : STUDIO.site].filter(Boolean).join(' · '), wa = x.measureText(a).width;
     x.font = `600 ${2.8 * u}px ${F.avn}`; const wb = x.measureText(b).width, sx = W / 2 - (wa + wb) / 2;
     x.textAlign = 'left'; x.font = `800 ${2.8 * u}px ${F.avn}`; x.fillStyle = GOLD2; x.fillText(a, sx, H - fh / 2);
     x.font = `600 ${2.8 * u}px ${F.avn}`; x.fillStyle = '#a9a6b3'; x.fillText(b, sx + wa, H - fh / 2);
@@ -452,6 +478,234 @@
     x.restore();
   }
 
+  /* Creator + musician looks. Each draws the headline on the video, and badge() draws the same look,
+     with the template's name as its words, for the template's own button. */
+  const LOOKS2 = ['pov', 'rank', 'release', 'live', 'lyric', 'gig'];
+  function head2(x, o, look, txt, sub) {
+    const { W, H, u, wide, d, t } = o, a = ease(t / 0.35);
+    if (look === 'pov') { // the plain white caption box people type on their own videos
+      const s = (wide ? 5 : 6) * u, maxW = W * 0.8; x.font = `800 ${s}px ${F.sans}`;
+      const lines = wrap(x, txt, maxW).slice(0, 3), lw = Math.max(...lines.map(l => x.measureText(l).width)), pad = 2.2 * u, lh = s * 1.22;
+      const bw = lw + pad * 2, bh = lines.length * lh + pad * 1.2, X = W / 2 - bw / 2, Y = H * (wide ? 0.1 : 0.13);
+      x.globalAlpha = a; x.translate(W / 2, Y); x.scale(0.94 + 0.06 * a, 0.94 + 0.06 * a); x.translate(-W / 2, -Y);
+      x.fillStyle = '#fff'; rr(x, X, Y, bw, bh, 1.8 * u); x.fill();
+      x.fillStyle = '#111'; x.textAlign = 'left'; x.textBaseline = 'middle';
+      lines.forEach((l, i) => x.fillText(l, X + pad, Y + pad * 0.6 + lh * (i + 0.5)));
+      return;
+    }
+    if (look === 'rank') { // big number, the thing it ranks beside it
+      const num = d.tag || '#1', X = 7 * W / 100, base = H * (wide ? 0.3 : 0.22); // up top, clear of captions
+      x.globalAlpha = a; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.lineJoin = 'round';
+      const s1 = (wide ? 14 : 17) * u; x.font = `900 ${s1}px ${F.sans}`; const nw = x.measureText(num).width;
+      x.lineWidth = s1 * 0.1; x.strokeStyle = '#000'; x.strokeText(num, X - (1 - a) * 6 * u, base); x.fillStyle = GOLD; x.fillText(num, X - (1 - a) * 6 * u, base);
+      const tx = X + nw + 3 * u, room = W - tx - 5 * u;
+      if (sub) { fit(x, sub.toUpperCase(), `800 #px ${F.sans}`, 3.2 * u, room); sp(x, 0.4 * u); x.fillStyle = GOLD2; x.shadowColor = '#000'; x.shadowBlur = 0.6 * u; x.fillText(sub.toUpperCase(), tx, base - s1 * 0.52); sp(x, 0); }
+      fit(x, txt, `900 #px ${F.sans}`, (wide ? 6 : 7) * u, room); x.lineWidth = 0.9 * u; x.strokeStyle = '#000'; x.strokeText(txt, tx, base - s1 * 0.08); x.fillStyle = '#fff'; x.fillText(txt, tx, base - s1 * 0.08);
+      return;
+    }
+    if (look === 'release') { // song name in the brand's title font, a tilted stamp under it
+      const Y = H * (wide ? 0.3 : 0.24); x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = a;
+      if (sub) { fit(x, sub.toUpperCase(), `800 #px ${F.sans}`, 3.4 * u, W * 0.8); sp(x, 0.9 * u); x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText(sub.toUpperCase(), W / 2, Y - 8 * u); sp(x, 0); }
+      const s = fit(x, txt, `${FW} #px ${F.cin}`, (wide ? 10 : 12) * u, W * 0.88); x.fillStyle = '#fff'; x.shadowColor = 'rgba(0,0,0,.7)'; x.shadowBlur = 1.6 * u; x.fillText(txt, W / 2, Y + s * 0.15); x.shadowBlur = 0;
+      const st = d.tag || 'OUT NOW', k = ease((t - 0.25) / 0.3); if (k <= 0) return;
+      x.save(); x.translate(W / 2, Y + s * 0.95 + 4 * u); x.rotate(-0.12); x.scale(1.4 - 0.4 * k, 1.4 - 0.4 * k); x.globalAlpha = a * k;
+      const ss = 4.6 * u; x.font = `700 ${ss}px ${F.din}`; sp(x, 0.6 * u); const sw = x.measureText(st).width + 5 * u;
+      x.strokeStyle = GOLD; x.lineWidth = 0.7 * u; rr(x, -sw / 2, -ss * 0.85, sw, ss * 1.7, 1 * u); x.stroke(); x.fillStyle = GOLD; x.fillText(st, 0, ss * 0.05); x.restore();
+      return;
+    }
+    if (look === 'live') { // red live pill, song, then who and whose song
+      const X = 7 * W / 100, base = H * (wide ? 0.84 : 0.86); x.globalAlpha = a; x.textBaseline = 'alphabetic'; x.textAlign = 'left';
+      const pl = d.tag || 'LIVE', ps = 3.2 * u; x.font = `700 ${ps}px ${F.din}`; sp(x, 0.4 * u); const pw = x.measureText(pl).width + 6.4 * u;
+      x.fillStyle = '#e8313a'; rr(x, X, base - 15 * u, pw, ps * 1.7, ps * 0.85); x.fill();
+      x.fillStyle = '#fff'; if (!o.video || Math.floor(t * 1.4) % 2 === 0) { x.beginPath(); x.arc(X + 2.4 * u, base - 15 * u + ps * 0.85, 0.8 * u, 0, 7); x.fill(); }
+      x.fillText(pl, X + 4 * u, base - 15 * u + ps * 1.17); sp(x, 0);
+      fit(x, txt, `900 #px ${F.sans}`, (wide ? 6 : 7) * u, W * 0.84); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 1.2 * u; x.fillText(txt, X, base - 4 * u);
+      if (sub) { fit(x, sub, `600 #px ${F.sans}`, 3.8 * u, W * 0.84); x.fillStyle = 'rgba(255,255,255,.85)'; x.fillText(sub, X, base + 1 * u); }
+      return;
+    }
+    if (look === 'lyric') { // one line of the song, lit up word by word
+      const words = txt.split(/\s+/).filter(Boolean); if (!words.length) return;
+      const hi = o.video ? Math.min(words.length - 1, Math.floor(t / 0.5)) : (d.hiWord == null ? Math.floor(words.length / 2) : d.hiWord);
+      const size = (wide ? 6.5 : 7.5) * u, maxW = W * 0.86; x.font = `900 ${size}px ${F.sans}`; x.textBaseline = 'middle'; x.textAlign = 'left'; x.lineJoin = 'round';
+      const lines = []; let cur = [];
+      words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt).width > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
+      if (cur.length) lines.push(cur);
+      const lh = size * 1.18, top = H * (wide ? 0.5 : 0.56) - (lines.length - 1) * lh / 2; x.globalAlpha = a;
+      lines.forEach((ln, li) => { const gap = size * 0.26, ws = ln.map(c => x.measureText(c.w).width), tot = ws.reduce((p, q) => p + q, 0) + gap * (ln.length - 1);
+        let X = W / 2 - tot / 2; const Y = top + li * lh;
+        ln.forEach((c, k) => { x.lineWidth = size * 0.14; x.strokeStyle = 'rgba(0,0,0,.85)'; x.strokeText(c.w, X, Y);
+          x.fillStyle = c.i < hi ? '#fff' : c.i === hi ? GOLD : 'rgba(255,255,255,.5)'; x.fillText(c.w, X, Y); X += ws[k] + gap; }); });
+      if (sub) { x.textAlign = 'center'; fit(x, sub, `italic 600 #px ${F.geo}`, 3.4 * u, maxW); x.fillStyle = GOLD2; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText(sub, W / 2, top + lines.length * lh + 0.5 * u); }
+      return;
+    }
+    if (look === 'gig') { // a ticket stub: when on the left, where on the right
+      const bw = W * (wide ? 0.6 : 0.86), bh = (wide ? 16 : 20) * u, X = W / 2 - bw / 2, Y = H * (wide ? 0.12 : 0.14), dw = bw * 0.3, r = 2 * u;
+      x.globalAlpha = a; x.translate(0, (1 - a) * -6 * u);
+      x.save(); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 2 * u; x.fillStyle = '#f3ead6'; rr(x, X, Y, bw, bh, r); x.fill(); x.restore();
+      x.fillStyle = GOLD; x.beginPath(); x.moveTo(X + r, Y); x.lineTo(X + dw, Y); x.lineTo(X + dw, Y + bh); x.lineTo(X + r, Y + bh); x.arcTo(X, Y + bh, X, Y, r); x.arcTo(X, Y, X + dw, Y, r); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,.35)'; x.setLineDash([1.2 * u, 1.2 * u]); x.lineWidth = 0.4 * u; x.beginPath(); x.moveTo(X + dw, Y + 1.5 * u); x.lineTo(X + dw, Y + bh - 1.5 * u); x.stroke(); x.setLineDash([]);
+      x.textAlign = 'center'; x.textBaseline = 'middle'; const when = (d.tag || 'FRI 9 PM').toUpperCase().split(/\s+/);
+      const top = when.slice(0, 1).join(' '), bot = when.slice(1).join(' ');
+      fit(x, top, `700 #px ${F.din}`, 7 * u, dw * 0.8); x.fillStyle = ONG; x.fillText(top, X + dw / 2, Y + bh * (bot ? 0.4 : 0.5));
+      if (bot) { fit(x, bot, `700 #px ${F.din}`, 4 * u, dw * 0.8); x.fillText(bot, X + dw / 2, Y + bh * 0.72); }
+      x.textAlign = 'left'; const tx = X + dw + 3.5 * u, room = bw - dw - 6 * u;
+      fit(x, txt.toUpperCase(), `900 #px ${F.sans}`, 6 * u, room); x.fillStyle = '#15110a'; x.fillText(txt.toUpperCase(), tx, Y + bh * (sub ? 0.4 : 0.5));
+      if (sub) { fit(x, sub, `700 #px ${F.sans}`, 3.4 * u, room); x.fillStyle = '#6b6353'; x.fillText(sub, tx, Y + bh * 0.7); }
+      return;
+    }
+  }
+  /* Genre looks for bands and musicians. One drawing per genre (gtext) is used for the headline on the video,
+     the Text and Captions styles, and the template's own button, so all three always match. Original designs. */
+  const GENRES = { bubble: 1, punk: 1, indie: 1, alt: 1, hiphop: 1, country: 1 };
+  F.type = '"Special Elite","Courier New",Courier,monospace'; F.block = 'Bungee,"Arial Black",Impact,sans-serif'; F.wood = 'Rye,Georgia,serif';
+  const GFONT = { bubble: s => `900 ${s}px ${F.sans}`, punk: s => `700 ${s}px ${F.din}`, indie: s => `400 ${s}px ${F.type}`,
+    alt: s => `700 ${s}px ${F.din}`, hiphop: s => `400 ${s}px ${F.block}`, country: s => `400 ${s}px ${F.wood}` };
+  const GCASE = { punk: 'up', alt: 'up', hiphop: 'up', country: 'up', indie: 'low' };
+  const rnd = i => { const v = Math.sin(i * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); }; // same jitter every frame
+  function gtext(x, style, text, cx, cy, size, maxW, u, align) {
+    const c = GCASE[style], T = c === 'up' ? String(text).toUpperCase() : c === 'low' ? String(text).toLowerCase() : String(text);
+    const words = T.split(/\s+/).filter(Boolean); if (!words.length) return null;
+    x.save(); x.font = GFONT[style](size); x.textBaseline = 'middle'; x.textAlign = 'left'; x.lineJoin = 'round';
+    const gap = size * (style === 'punk' ? 0.42 : 0.28), sx = style === 'alt' ? 0.82 : 1;
+    const lines = []; let cur = [];
+    words.forEach((w, i) => { const tt = [...cur.map(c => c.w), w].join(' '); if (x.measureText(tt).width * sx > maxW && cur.length) { lines.push(cur); cur = []; } cur.push({ w, i }); });
+    if (cur.length) lines.push(cur);
+    const lh = size * (style === 'alt' ? 1.05 : style === 'punk' ? 1.45 : 1.22), top = cy - (lines.length - 1) * lh / 2;
+    let box = [1e9, 1e9, -1e9, -1e9];
+    lines.forEach((ln, li) => {
+      const ws = ln.map(c => x.measureText(c.w).width * sx), tot = ws.reduce((a, b) => a + b, 0) + gap * (ln.length - 1);
+      let X = align === 'left' ? cx : cx - tot / 2; const Y = top + li * lh;
+      box = [Math.min(box[0], X - 2 * u), Math.min(box[1], Y - size * 0.8), Math.max(box[2], X + tot + 2 * u), Math.max(box[3], Y + size * 0.8)];
+      if (style === 'country') { // stars at each end of the line, wood-type letters
+        x.save(); x.font = `400 ${size * 0.5}px ${F.geo}`; x.fillStyle = GOLD; x.textAlign = 'center'; x.fillText('★', X - size * 0.55, Y); x.fillText('★', X + tot + size * 0.55, Y); x.restore();
+      }
+      ln.forEach((c, k) => {
+        const w = c.w, ww = ws[k], j = c.i; x.save();
+        if (style === 'bubble') { // sticker letters: thick white outline, tilted, two colors, dark drop
+          x.translate(X + ww / 2, Y); x.rotate((j % 2 ? 1 : -1) * 0.06); x.translate(-ww / 2, 0);
+          x.lineWidth = size * 0.3; x.strokeStyle = 'rgba(0,0,0,.45)'; x.strokeText(w, size * 0.06, size * 0.08);
+          x.strokeStyle = '#fff'; x.strokeText(w, 0, 0); x.fillStyle = j % 2 ? VIOLET : GOLD; x.fillText(w, 0, 0);
+        } else if (style === 'punk') { // cut-out boxes, each a different paper, crooked
+          const look = [['#f4f1ea', '#111'], ['#111', '#f4f1ea'], [GOLD, ONG]][j % 3], pw = ww + size * 0.3, ph = size * 1.12;
+          x.translate(X + ww / 2, Y + (rnd(j) - 0.5) * size * 0.18); x.rotate((rnd(j + 7) - 0.5) * 0.14);
+          const q = [[-pw / 2, -ph / 2], [pw / 2, -ph / 2], [pw / 2, ph / 2], [-pw / 2, ph / 2]].map((p, n) => [p[0] + (rnd(j * 4 + n) - 0.5) * size * 0.12, p[1] + (rnd(j * 4 + n + 2) - 0.5) * size * 0.1]);
+          x.fillStyle = 'rgba(0,0,0,.35)'; x.beginPath(); q.forEach((p, n) => n ? x.lineTo(p[0] + size * 0.06, p[1] + size * 0.08) : x.moveTo(p[0] + size * 0.06, p[1] + size * 0.08)); x.fill();
+          x.fillStyle = look[0]; x.beginPath(); q.forEach((p, n) => n ? x.lineTo(p[0], p[1]) : x.moveTo(p[0], p[1])); x.fill();
+          x.fillStyle = look[1]; x.textAlign = 'center'; x.fillText(w, 0, size * 0.04);
+          if (j === 0) { x.fillStyle = 'rgba(240,228,190,.75)'; x.rotate(-0.5); x.fillRect(-pw / 2 - size * 0.25, -ph / 2 - size * 0.05, size * 0.9, size * 0.28); } // a strip of tape
+        } else if (style === 'indie') { // typewriter, lowercase, cream, a soft shadow
+          x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(w, X + size * 0.04, Y + size * 0.05); x.fillStyle = '#f3ead6'; x.fillText(w, X, Y);
+        } else if (style === 'alt') { // tall letters, split color, sliced
+          x.translate(X, Y); x.scale(sx, 1);
+          x.globalAlpha *= 0.7; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.035, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.035, 0); x.globalAlpha /= 0.7;
+          x.lineWidth = size * 0.05; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(w, 0, 0); x.fillStyle = '#fff'; x.fillText(w, 0, 0);
+          [[0.1, 0.04, 1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.05, 0); x.restore(); });
+        } else if (style === 'hiphop') { // blocky, leaning, chrome face over a deep extrude
+          x.translate(X, Y); x.transform(1, 0, -0.16, 1, 0, 0);
+          const n = Math.max(3, Math.round(size * 0.09)); for (let s = n; s > 0; s--) { x.fillStyle = s === n ? '#000' : DGOLD; x.fillText(w, s * 0.9, s); }
+          const g = x.createLinearGradient(0, -size * 0.5, 0, size * 0.5); g.addColorStop(0, '#ffffff'); g.addColorStop(0.45, '#d4d9e0'); g.addColorStop(0.52, '#7d8590'); g.addColorStop(1, '#f1f3f6'); // chrome
+          x.lineWidth = size * 0.06; x.strokeStyle = '#000'; x.strokeText(w, 0, 0); x.fillStyle = g; x.fillText(w, 0, 0);
+        } else if (style === 'country') { // cream wood type, dark brown edge
+          x.fillStyle = 'rgba(0,0,0,.5)'; x.fillText(w, X + size * 0.05, Y + size * 0.06);
+          x.lineWidth = size * 0.1; x.strokeStyle = '#3b2412'; x.strokeText(w, X, Y); x.fillStyle = '#f5e6c8'; x.fillText(w, X, Y);
+        }
+        x.restore(); X += ww + gap;
+      });
+    });
+    if (style === 'indie') { // film grain over the words
+      x.fillStyle = 'rgba(255,255,255,.18)'; const bw = box[2] - box[0], bh = box[3] - box[1];
+      for (let i = 0; i < 140; i++) x.fillRect(box[0] + rnd(i) * bw, box[1] + rnd(i + 999) * bh, Math.max(1, u * 0.25), Math.max(1, u * 0.25));
+    }
+    if (style === 'bubble') { // two sparkles
+      x.fillStyle = '#fff'; [[box[0] + size * 0.1, box[1] + size * 0.15, 0.35], [box[2] - size * 0.1, box[3] - size * 0.1, 0.25]].forEach(([sx2, sy2, r]) => {
+        const R = size * r; x.beginPath(); x.moveTo(sx2, sy2 - R); x.quadraticCurveTo(sx2, sy2, sx2 + R, sy2); x.quadraticCurveTo(sx2, sy2, sx2, sy2 + R); x.quadraticCurveTo(sx2, sy2, sx2 - R, sy2); x.quadraticCurveTo(sx2, sy2, sx2, sy2 - R); x.fill(); });
+    }
+    x.restore(); return box;
+  }
+  const GSIZE = { bubble: 9, punk: 6.6, indie: 6, alt: 11, hiphop: 8.4, country: 8.6 }; // headline size (u) for each genre
+  function genreHead(x, o, style, txt, sub) {
+    const { W, H, u, wide, t } = o, a = ease(t / 0.35); x.globalAlpha = a;
+    const s = GSIZE[style] * u * (wide ? 0.85 : 1), Y = H * ({ alt: 0.24, hiphop: 0.3, indie: 0.84 }[style] || 0.2);
+    if (style === 'indie') { // lower left: a small side label, then the title
+      const X = 7 * W / 100, b = gtext(x, style, txt, X, Y, s, W * 0.8, u, 'left');
+      if (sub && b) { x.save(); x.font = `400 ${3.4 * u}px ${F.type}`; x.fillStyle = GOLD2; x.textBaseline = 'alphabetic'; x.textAlign = 'left'; x.fillText('— ' + sub.toLowerCase(), X, b[1] - 0.6 * u); x.restore(); }
+      return;
+    }
+    const b = gtext(x, style, txt, W / 2, Y + (1 - a) * 2 * u, s, W * 0.86, u);
+    if (!sub || !b) return;
+    x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; const sy = b[3] + 3.4 * u;
+    if (style === 'punk') { fit(x, sub.toUpperCase(), `400 #px ${F.type}`, 3.4 * u, W * 0.7); const w = x.measureText(sub.toUpperCase()).width; x.fillStyle = '#111'; x.fillRect(W / 2 - w / 2 - 1.5 * u, sy - 2.4 * u, w + 3 * u, 4.8 * u); x.fillStyle = '#f4f1ea'; x.fillText(sub.toUpperCase(), W / 2, sy); }
+    else if (style === 'country') { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 3.8 * u, W * 0.7); sp(x, 0.6 * u); x.fillStyle = '#f5e6c8'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText('— ' + sub.toUpperCase() + ' —', W / 2, sy); sp(x, 0); }
+    else if (style === 'alt') { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 3.6 * u, W * 0.7); sp(x, 1 * u); x.fillStyle = '#fff'; x.shadowColor = '#ff2bd6'; x.shadowBlur = 1.2 * u; x.fillText(sub.toUpperCase(), W / 2, sy); sp(x, 0); }
+    else if (style === 'hiphop') { fit(x, sub.toUpperCase(), `400 #px ${F.block}`, 3.4 * u, W * 0.7); x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText(sub.toUpperCase(), W / 2, sy); }
+    else { fit(x, sub, `900 #px ${F.sans}`, 3.8 * u, W * 0.7); x.lineWidth = 0.9 * u; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.strokeText(sub, W / 2, sy); x.fillStyle = '#fff'; x.fillText(sub, W / 2, sy); }
+    x.restore();
+  }
+  function gfit(x, style, text, size, maxW) { // one line that fits
+    const c = GCASE[style], T = c === 'up' ? String(text).toUpperCase() : c === 'low' ? String(text).toLowerCase() : String(text), sx = style === 'alt' ? 0.82 : 1;
+    let s = size; x.font = GFONT[style](s); while (x.measureText(T).width * sx * (style === 'punk' ? 1.15 : 1) > maxW && s > 6) { s *= 0.94; x.font = GFONT[style](s); } return s;
+  }
+  /* The template's button: its name drawn in its own look, on a dark ground in the brand colors. */
+  function badge(cv, d) {
+    applyBrand(d); const W = 520, H = 200; if (cv.width !== W) { cv.width = W; cv.height = H; }
+    const x = cv.getContext('2d'), look = d.look2 || d.btn || 'title', name = d.name || '', sub = d.btnSub || '';
+    x.setTransform(1, 0, 0, 1, 0, 0); x.globalAlpha = 1; x.clearRect(0, 0, W, H);
+    const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, INK); g.addColorStop(1, PURP2); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    x.textAlign = 'center'; x.textBaseline = 'middle'; x.lineJoin = 'round';
+    const cx = W / 2, cy = H / 2;
+    if (look === 'hook') {
+      const ws = name.toUpperCase().split(/\s+/); x.font = `900 76px ${F.sans}`; const gap = 18, wd = ws.map(w => x.measureText(w).width), tot = wd.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+      const k = Math.min(1, (W - 40) / tot); x.font = `900 ${76 * k}px ${F.sans}`; let X = cx - tot * k / 2; x.textAlign = 'left';
+      ws.forEach((w, i) => { x.lineWidth = 12 * k; x.strokeStyle = '#000'; x.strokeText(w, X, cy + 4); x.fillStyle = i === ws.length - 1 ? GOLD : '#fff'; x.fillText(w, X, cy + 4); X += (wd[i] + gap) * k; });
+    } else if (look === 'pov') {
+      const s = fit(x, name + ':', `800 #px ${F.sans}`, 64, 300), w = x.measureText(name + ':').width + 56;
+      x.fillStyle = '#fff'; rr(x, cx - w / 2, cy - s * 0.85, w, s * 1.7, 16); x.fill(); x.fillStyle = '#111'; x.fillText(name + ':', cx, cy + 2);
+    } else if (look === 'rank') {
+      const rest = name.replace(/^#?\d+\s*/, '') || name; x.textAlign = 'left';
+      x.font = `900 120px ${F.sans}`; const nw = x.measureText('#1').width;
+      const s = fit(x, rest, `900 #px ${F.sans}`, 64, W - nw - 90), rw = x.measureText(rest).width, X = cx - (nw + 20 + rw) / 2;
+      x.font = `900 120px ${F.sans}`; x.lineWidth = 10; x.strokeStyle = '#000'; x.strokeText('#1', X, cy + 8); x.fillStyle = GOLD; x.fillText('#1', X, cy + 8);
+      x.font = `900 ${s}px ${F.sans}`; x.fillStyle = '#fff'; x.fillText(rest, X + nw + 20, cy + 8);
+    } else if (look === 'neon') {
+      fit(x, name, `400 #px ${F.script}`, 80, W - 70); x.fillStyle = '#fff'; x.shadowColor = GOLD; x.shadowBlur = 30; x.fillText(name, cx, cy); x.shadowBlur = 12; x.fillText(name, cx, cy);
+    } else if (look === 'tape') {
+      x.fillStyle = '#ff3b3b'; x.beginPath(); x.arc(34, 34, 10, 0, 7); x.fill(); x.font = `700 26px ${F.mono}`; x.textAlign = 'left'; x.fillStyle = '#fff'; x.fillText('REC', 52, 35);
+      x.textAlign = 'right'; x.fillText('▶ 0:00', W - 24, H - 28); x.textAlign = 'center';
+      fit(x, name.toUpperCase(), `700 #px ${F.mono}`, 62, W - 60); x.fillStyle = '#000'; x.fillText(name.toUpperCase(), cx + 4, cy + 8); x.fillStyle = '#ffe14a'; x.fillText(name.toUpperCase(), cx, cy + 4);
+    } else if (look === 'release') {
+      const s = fit(x, name, `${FW} #px ${F.cin}`, 70, W - 60); x.fillStyle = '#fff'; x.fillText(name, cx, cy - 22);
+      x.save(); x.translate(cx, cy + s * 0.55 + 6); x.rotate(-0.12); x.font = `700 28px ${F.din}`; sp(x, 5); const sw = x.measureText('OUT NOW').width + 30;
+      x.strokeStyle = GOLD; x.lineWidth = 4; rr(x, -sw / 2, -22, sw, 44, 6); x.stroke(); x.fillStyle = GOLD; x.fillText('OUT NOW', 2, 1); x.restore();
+    } else if (look === 'live') {
+      x.font = `700 30px ${F.din}`; sp(x, 3); const pw = x.measureText('LIVE').width + 54; sp(x, 0);
+      const s = fit(x, name, `900 #px ${F.sans}`, 70, W - pw - 70), tw = x.measureText(name).width, X = cx - (pw + 22 + tw) / 2;
+      x.fillStyle = '#e8313a'; rr(x, X, cy - 26, pw, 52, 26); x.fill(); x.fillStyle = '#fff'; x.beginPath(); x.arc(X + 22, cy, 7, 0, 7); x.fill();
+      x.textAlign = 'left'; x.font = `700 30px ${F.din}`; sp(x, 3); x.fillText('LIVE', X + 36, cy + 2); sp(x, 0);
+      x.font = `900 ${s}px ${F.sans}`; x.fillText(name, X + pw + 22, cy + 3);
+    } else if (look === 'lyric') {
+      const ws = name.split(/\s+/); x.font = `900 70px ${F.sans}`; const gap = 18, wd = ws.map(w => x.measureText(w).width), tot = wd.reduce((a, b) => a + b, 0) + gap * (ws.length - 1);
+      const k = Math.min(1, (W - 80) / tot); x.font = `900 ${70 * k}px ${F.sans}`; let X = cx - tot * k / 2; x.textAlign = 'left';
+      ws.forEach((w, i) => { x.lineWidth = 9 * k; x.strokeStyle = '#000'; x.strokeText(w, X, cy); x.fillStyle = i === ws.length - 1 ? GOLD : '#fff'; x.fillText(w, X, cy); X += (wd[i] + gap) * k; });
+      x.font = `italic 700 90px ${F.geo}`; x.fillStyle = GOLD2; x.globalAlpha = 0.5; x.textAlign = 'center'; x.fillText('“', 40, 62); x.fillText('”', W - 40, H - 30); x.globalAlpha = 1;
+    } else if (look === 'gig') {
+      const bw = W - 60, bh = 130, X = 30, Y = cy - bh / 2, dw = 130, r = 12;
+      x.fillStyle = '#f3ead6'; rr(x, X, Y, bw, bh, r); x.fill();
+      x.fillStyle = GOLD; x.beginPath(); x.moveTo(X + r, Y); x.lineTo(X + dw, Y); x.lineTo(X + dw, Y + bh); x.lineTo(X + r, Y + bh); x.arcTo(X, Y + bh, X, Y, r); x.arcTo(X, Y, X + dw, Y, r); x.fill();
+      x.strokeStyle = 'rgba(0,0,0,.35)'; x.setLineDash([7, 7]); x.lineWidth = 3; x.beginPath(); x.moveTo(X + dw, Y + 10); x.lineTo(X + dw, Y + bh - 10); x.stroke(); x.setLineDash([]);
+      x.fillStyle = ONG; x.font = `700 46px ${F.din}`; x.fillText('FRI', X + dw / 2, cy - 14); x.font = `700 28px ${F.din}`; x.fillText('9 PM', X + dw / 2, cy + 26);
+      x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.sans}`, 52, bw - dw - 40); x.fillStyle = '#15110a'; x.fillText(name.toUpperCase(), X + dw + 22, cy + 2);
+    } else if (GENRES[look]) {
+      const sz = gfit(x, look, name, { bubble: 104, alt: 132, punk: 84, indie: 92, hiphop: 86, country: 80 }[look] || 80, look === 'country' ? W - 170 : W - 80); gtext(x, look, name, cx, cy + 2, sz, W * 2, 2);
+    } else if (look === 'letter') {
+      x.fillStyle = INK; x.fillRect(0, 0, W, 112); x.fillStyle = GOLD; x.fillRect(0, 112, W, 4);
+      x.textAlign = 'left'; fit(x, name.toUpperCase(), `900 #px ${F.avn}`, 50, W - 60); x.fillStyle = '#fff'; x.fillText(name.toUpperCase(), 28, 58);
+      x.font = `800 26px ${F.avn}`; const chips = ['KEY G', '92 BPM']; let X = 28;
+      chips.forEach(c => { const w = x.measureText(c).width + 28; x.strokeStyle = GOLD; x.lineWidth = 3; rr(x, X, 136, w, 44, 22); x.stroke(); x.fillStyle = GOLD2; x.fillText(c, X + 14, 159); X += w + 12; });
+    } else {
+      fit(x, name, `${FW} #px ${F.cin}`, 64, W - 60); x.fillStyle = '#fff'; x.fillText(name, cx, cy);
+    }
+    x.globalAlpha = 1; sp(x, 0);
+  }
   /* Which pieces each template has, and what an "All overlays" frame stacks. */
   const PIECES = {
     title: { name: 'Title card', solid: true, draw: title, video: 3 },
@@ -484,7 +738,7 @@
   }
   const ready = () => Promise.all([
     new Promise(r => logo.complete && logo.naturalWidth ? r() : (logo.onload = logo.onerror = r)),
-    document.fonts ? Promise.all(['400 40px Pacifico', '700 40px Cinzel', '700 40px "Barlow Condensed"', '900 40px "Nunito Sans"', '800 40px "Nunito Sans"'].map(f => document.fonts.load(f).catch(() => {}))) : 0
+    document.fonts ? Promise.all(['400 40px Pacifico', '700 40px Cinzel', '700 40px "Barlow Condensed"', '900 40px "Nunito Sans"', '800 40px "Nunito Sans"', '400 40px "Special Elite"', '400 40px Bungee', '400 40px Rye'].map(f => document.fonts.load(f).catch(() => {}))) : 0
   ]);
-  QC.cards = { render, drawOn, ctxOf, words, sticker, emoji, mark, PIECES, SIZES, get STUDIO() { return STUDIO; }, ready, logo, applyBrand };
+  QC.cards = { badge, styleChip, render, drawOn, ctxOf, words, sticker, emoji, mark, PIECES, SIZES, get STUDIO() { return STUDIO; }, ready, logo, applyBrand };
 })();
