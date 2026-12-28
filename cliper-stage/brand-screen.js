@@ -65,7 +65,7 @@ $('brands').addEventListener('click', e => {
 
 /* ---------- the editor ---------- */
 const TABS = [['name', 'Name'], ['logo', 'Logo'], ['color', 'Colors'], ['font', 'Font'], ['look', 'Look'], ['links', 'Links'], ['more', '•••']];
-const AUTO = { name: 'title', logo: 'end', color: 'title', font: 'title', look: 'title', links: 'end', more: 'title' };
+const AUTO = { name: 'title', logo: 'title', color: 'title', font: 'title', look: 'title', links: 'end', more: 'title' };
 let mode = 'edit', draft = null, start = '', tab = 'name', pv = 'title', anim = 0, backArm = 0, delArm = false, hello = false;
 function open(m, arg) {
   mode = m; hello = false; delArm = false; backArm = 0;
