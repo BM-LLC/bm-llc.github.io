@@ -66,9 +66,9 @@ $('brands').addEventListener('click', e => {
 /* ---------- the editor ---------- */
 const TABS = [['name', 'Name'], ['logo', 'Logo'], ['color', 'Colors'], ['font', 'Font'], ['look', 'Look'], ['links', 'Links'], ['more', '•••']];
 const AUTO = { name: 'title', logo: 'title', color: 'title', font: 'title', look: 'title', links: 'end', more: 'title' };
-let mode = 'edit', draft = null, start = '', tab = 'name', pv = 'title', anim = 0, backArm = 0, delArm = false, hello = false;
+let mode = 'edit', draft = null, start = '', tab = 'name', pv = 'title', anim = 0, backArm = 0, delArm = false, hello = false, fromHome = false;
 function open(m, arg) {
-  mode = m; hello = false; delArm = false; backArm = 0;
+  fromHome = QC.screen() === 'home'; mode = m; hello = false; delArm = false; backArm = 0;
   if (m === 'edit') draft = JSON.parse(JSON.stringify(B.get(arg)));
   else { draft = B.fromStyle(arg || 'gold'); if (m === 'new') draft._use = true; }
   if (m !== 'edit') draft.name = draft.name || '';
@@ -123,7 +123,7 @@ function render(play) {
     st.innerHTML = `<span class="wm" aria-hidden="true">clip<span class="er">ER</span></span><span class="by" aria-hidden="true">by</span><img src="logo.png" alt="Barrington Music">`;
     st.classList.add('appmark'); st.setAttribute('aria-label', 'clipER by Barrington Music');
     const bm = B.get('bm');
-    $('su-body').innerHTML = `<h2 class="su-h">Pick a look</h2><div class="lkg hl">${tileHtml('data-pickbm="1"', PUB ? 'Ready to go' : bm.name)}${B.STYLES.map(x => tileHtml(`data-hstyle="${x.id}"`, x.name)).join('')}</div>`;
+    $('su-body').innerHTML = `<h2 class="pitch">Make your posts look like you</h2><h2>Pick a look</h2><div class="lkg hl">${tileHtml('data-pickbm="1"', PUB ? 'Ready to go' : bm.name)}${B.STYLES.map(x => tileHtml(`data-hstyle="${x.id}"`, x.name)).join('')}</div>`;
     const go = () => document.querySelectorAll('#su-body .bt canvas').forEach(cv => { const d = cv.parentNode.dataset; paintTile(cv, d.pickbm ? bm : styleBrand(d.hstyle)); });
     C.ready ? C.ready().then(go) : go();
     return;
@@ -174,9 +174,9 @@ function save() {
   if (use) B.use(id);
   if (mode === 'first') B.markSeen();
   cancelAnimationFrame(anim); toast(mode === 'edit' ? 'Saved' : 'Brand ready');
-  QC.go(mode === 'first' ? 'home' : 'brands');
+  QC.go(mode === 'first' || fromHome ? 'home' : 'brands');
 }
-function leave() { cancelAnimationFrame(anim); if (mode === 'first') { if (!hello) { hello = true; return render(); } B.markSeen(); return QC.go('home'); } QC.go('brands'); }
+function leave() { cancelAnimationFrame(anim); if (mode === 'first') { if (!hello) { hello = true; return render(); } B.markSeen(); return QC.go('home'); } QC.go(fromHome ? 'home' : 'brands'); }
 function goBack() {
   readInputs();
   const dirty = draft && JSON.stringify(draft) !== start && !(mode === 'first');
@@ -229,6 +229,7 @@ function loadLogo(file) { // shrink to 512px so it fits on the device with room 
 }
 B.onLogo(() => { if (QC.screen() === 'brands') showList(); if (QC.screen() === 'setup' && !hello) paint(); });
 addEventListener('resize', () => { if (QC.screen() === 'setup') { fitPv(); paint(); } });
-QC.brandScreen = { show: showList, wizard: (m, arg) => (m === 'first' ? firstRun() : open(m, arg)), firstRun: () => { if (!B.seen()) firstRun(); } };
+QC.brandScreen = { card: brandCard, show: showList, wizard: (m, arg) => (m === 'first' ? firstRun() : open(m, arg)), firstRun: () => { if (!B.seen()) firstRun(); } };
 QC.brandScreen.firstRun();
+if (QC.screen() === 'home') B.emit(); // the home screen's posts need this file
 }

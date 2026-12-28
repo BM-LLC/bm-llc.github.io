@@ -26,7 +26,7 @@ function go(id) {
   if (id === 'help') prevScreen = screen;
   screen = id; $('sheet').dataset.owner = ''; closeSheet(); if (E.playing) E.pause();
   document.querySelectorAll('.scr').forEach(s => s.classList.toggle('on', s.id === id));
-  if (id === 'home') home();
+  if (id === 'home') { home(); if (S.segs.length) document.querySelector('#home .body').scrollTop = 0; } // Back to your edit sits up top
   if (id === 'edit') requestAnimationFrame(() => { fit(); build(); });
   if (id === 'cards' && QC.cardsScreen) QC.cardsScreen.show();
   if (id === 'brands' && QC.brandScreen) QC.brandScreen.show();
@@ -40,7 +40,8 @@ document.addEventListener('click', e => {
 });
 $('tip').onclick = () => $('tip').classList.remove('on');
 const TIPS = {
-  new: '<b>New project</b> starts blank. A template starts with your brand built in. Both open the editor.',
+  yours: 'Your posts, in the brand you picked. Tap one to change it.',
+  new: 'Pick a look. Your brand is already on it. Then add clips and trim.',
   edit: 'Slide the film, or drag sideways on the video, to scrub. Tap the <b>scissors</b> to cut. Tap a piece for its tools. <b>Hold</b> a piece, then drag to move it. Drag text on the video.',
   cards: 'Branded cards and overlays with no footage. <b>Picture</b> comes out see-through. <b>Set</b> is every piece as a ZIP.',
   cap: 'Tap <b>+</b> to add a caption where the gold line is. Auto captions need a speech service, so type or paste.',
@@ -53,12 +54,22 @@ const TIPS = {
 let tt; function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
 QC.toast = toast;
 
-/* ---------- home ---------- */
+/* ---------- home: your brand, then the looks, then plain editing ---------- */
 function home() {
-  $('tgrid').innerHTML = (S.segs.length ? `<button class="tc big" data-go="edit"><div class="mf"><svg class="i" style="width:56px;height:56px;color:var(--gold2)"><use href="#i-cut"/></svg></div><div><b>Back to your edit</b><small>${esc(TM[S.tpl].name)} · ${S.segs.length} piece${S.segs.length > 1 ? 's' : ''}</small></div></button>` : '') +
-    `<button class="tc big" data-new="blank"><div class="mf"><svg class="i" style="width:64px;height:64px;color:var(--gold2)"><use href="#i-plus"/></svg></div><div><b>New project</b><small>Blank · add clips</small></div></button>` + tplButtons('new');
-  $('tgrid').querySelectorAll('[data-tplbtn]').forEach(c => C.badge(c, { ...TM[c.dataset.tplbtn], brand: B.useId ? B.useId() : S.brand }));
+  const cur = B.inUse(), n = S.segs.length;
+  $('now').innerHTML = n ? `<button class="tc big" data-go="edit" style="width:100%;margin-bottom:18px"><div class="mf"><svg class="i" style="color:var(--gold2)"><use href="#i-vid"/></svg></div><div><b>Back to your edit</b><small>${esc(TM[S.tpl].name)} · ${n} piece${n > 1 ? 's' : ''}</small></div></button>` : '';
+  if (!$('ybp').firstChild) $('ybp').innerHTML = QC.wear.html();
+  if (QC.brandScreen) QC.wear.draw($('ybp'), cur);
+  $('ybs').innerHTML = B.list().map(b => `<button class="chip${b.id === cur.id ? ' on' : ''}" data-wearuse="${b.id}">${dot(b.main)}${esc(b.name || 'Untitled')}</button>`).join('') + '<button class="chip" data-wearnew="1"><svg class="i"><use href="#i-plus"/></svg>New</button>';
+  $('tgrid').innerHTML = tplButtons('new');
+  $('tgrid').querySelectorAll('[data-tplbtn]').forEach(c => C.badge(c, { ...TM[c.dataset.tplbtn], brand: cur.id }));
 }
+$('yb').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.wear) { brandsFrom = 'home'; QC.brandScreen.wizard('edit', B.useId()); }
+  if (d.wearuse) B.use(d.wearuse); // everything below redraws in that brand
+  if (d.wearnew) { brandsFrom = 'home'; QC.brandScreen.wizard('new'); }
+});
 
 /* every template button is drawn as that template's own title, in its own look */
 const shown = () => QC.templates.filter(t => !t.hidden);

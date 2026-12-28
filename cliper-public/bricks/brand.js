@@ -4,7 +4,7 @@
 (() => {
   const QC = window.QC = window.QC || {};
   const KEY = 'qcp.brands.v1';
-  const BM = { id: 'bm', name: 'My brand', tagline: '', owner: '', phone: '', handle: '', site: '', addr: '', llc: '', main: '#ff4f9a', second: '#35e0ff', dark: '#0b0a14', font: 'nun', logo: 'initials', fixed: true };
+  const BM = { id: 'bm', name: 'My brand', tagline: '', owner: '', phone: '', handle: '', site: '', addr: '', llc: '', main: '#c9a84c', second: '#3a86ff', dark: '#0b0a14', font: 'nun', logo: 'initials', fixed: true };
   const FONTS = {
     cin: ['Classic', 'Cinzel,Georgia,serif', '700'],
     bar: ['Bold', '"Barlow Condensed","Arial Narrow",sans-serif', '700'],
@@ -27,9 +27,14 @@
   let db = null;
   function load() {
     let d = null; try { d = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
-    if (!d || !Array.isArray(d.list)) d = { list: [], use: 'bm', seen: false };
+    if (!d || !Array.isArray(d.list)) d = { list: [], use: 'bm', seen: false, v: 2 };
     if (!d.list.some(b => b.id === 'bm')) d.list.unshift({ ...BM });
     d.list = d.list.map(b => (b.id === 'bm' ? { ...BM, ...b, fixed: true, id: 'bm' } : b));
+    if (!d.v) { // once per device: a starter brand still in the first pink colors moves to today's; colors someone picked stay
+      const s = d.list.find(b => b.id === 'bm');
+      if (s && s.main === '#ff4f9a' && s.second === '#35e0ff' && s.dark === '#0b0a14') Object.assign(s, { main: BM.main, second: BM.second });
+      d.v = 2;
+    }
     if (!d.list.some(b => b.id === d.use)) d.use = 'bm';
     db = d;
   }

@@ -5,7 +5,10 @@
 <meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <title>clipER</title>
-<meta name="claude:search" content="clipER is a phone-first video editor with brand kits (several saved brands, ready-made styles, a first-open setup) and a film splicer for trimming, laid out like a film cutting room: add clips from the phone or laptop, slide the film under a gold line and snip with scissors, toss or move pieces, punch in on hands or face, change speed, add captions, text, emoji and stickers, a music bed that dips under talking, and branded studio templates with series tags, name strips, title and end cards. Exports a video file, or one short clip per piece. Also makes title cards and overlays with no footage. Anyone can edit; saving asks for a login by emailed code. Dark editor with gold accents, like CapCut, iMovie or the TikTok editor.">
+<meta name="claude:search" content="clipER puts your brand on your social posts. Set up a brand once (name, logo, colors, font, links), pick a look made for creators and musicians, drop in clips, then trim, caption and export. The home screen shows three upright posts wearing your brand, then a wall of looks. Dark screen, gold accents. A brand kit and template maker for Reels, TikTok and Shorts, with a film-style cutting room inside. Anyone can use it; saving asks for a login by emailed code.">
+<meta name="description" content="Make your posts look like you">
+<meta property="og:title" content="clipER">
+<meta property="og:description" content="Make your posts look like you">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -46,6 +49,16 @@ h2{font:700 15px/1.2 system-ui,sans-serif;color:var(--mute);margin:16px 2px 10px
 #vids{position:fixed;left:0;top:0;width:2px;height:2px;overflow:hidden;opacity:.01;pointer-events:none}
 #vids video,#vids audio{width:2px;height:2px}
 /* home */
+/* home: your brand first */
+.pitch{font:900 clamp(24px,7.1vw,38px)/1.08 "Nunito Sans",system-ui,sans-serif;color:var(--ink);letter-spacing:-.012em;margin:4px 2px 14px;text-wrap:balance}
+#yb{margin-bottom:22px}#yb h2{margin-top:0}#yb h2 .chip{margin-left:auto;color:var(--ink)}
+.wps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.wp{border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 1px #ffffff1f,0 12px 26px -10px #000}.wp canvas{display:block;width:100%;aspect-ratio:9/16}.wp:active{box-shadow:0 0 0 2px var(--gold)}
+#ybs{padding:12px 2px 2px;margin:0 -2px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.two .tc{grid-template-columns:34px minmax(0,1fr);align-items:center;padding:14px 12px}.two svg.i{width:28px;height:28px;color:var(--gold2)}
+@media(min-width:900px){#home .body{display:grid;grid-template-columns:minmax(300px,420px) minmax(0,1fr);column-gap:40px;align-content:start;padding:22px 28px 48px}
+ #home .pitch{grid-column:1/-1;font-size:40px;margin-bottom:18px}#now{grid-column:1/-1}#yb{grid-column:1;grid-row:3/5}#lk{grid-column:2}#mo{grid-column:2}#lk h2:first-child{margin-top:4px}}
+@media(max-height:480px) and (orientation:landscape) and (max-width:899px){.wps{max-width:420px}}
 #home{grid-template-rows:auto minmax(0,1fr)}
 .tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
 .tplg{display:grid;grid-template-columns:1fr 1fr;gap:10px;grid-column:1/-1}.tpb{aspect-ratio:2.6/1;border-radius:12px;overflow:hidden;background:#000;border:2px solid var(--line);padding:0}.tpb:active,.tpb.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}.tpb canvas{display:block;width:100%;height:100%}.grp{grid-column:1/-1;margin:14px 0 2px;font-size:15px;color:var(--mute)}
@@ -246,9 +259,14 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <section class="scr on" id="home">
  <div class="top"><h1 class="appmark" aria-label="clipER by Barrington Music"><span class="wm" aria-hidden="true">clip<span class="er">ER</span></span><span class="by" aria-hidden="true">by</span><img class="lg" src="logo.png" alt="Barrington Music"></h1><span class="sp"></span><button class="hb" data-go="help" aria-label="Help"><span class="q">?</span></button></div>
  <div class="body">
-  <div class="row" style="padding:0 0 4px"><button class="chip on" id="resume" data-go="edit" style="display:none"><svg class="i"><use href="#i-vid"/></svg>Keep editing</button><button class="chip on" data-go="cards"><svg class="i"><use href="#i-card"/></svg>Title cards</button><button class="chip on" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></div>
-  <h2>Socials <button class="q" data-tip="new">?</button></h2>
-  <div class="tg" id="tgrid"></div>
+  <h2 class="pitch">Make your posts look like you</h2>
+  <div id="now"></div>
+  <div id="yb"><h2>Your brand <button class="q" data-tip="yours">?</button><button class="chip" data-go="brands"><svg class="i"><use href="#i-brand"/></svg>Branding</button></h2>
+   <div class="wps" id="ybp"></div><div class="row" id="ybs"></div></div>
+  <div id="lk"><h2>Socials <button class="q" data-tip="new">?</button></h2>
+   <div class="tg" id="tgrid"></div></div>
+  <div id="mo"><h2>More</h2>
+   <div class="two"><button class="tc" data-go="cards"><svg class="i"><use href="#i-card"/></svg><span><b>Title cards</b><small>No clips needed</small></span></button><button class="tc" data-new="blank"><svg class="i"><use href="#i-cut"/></svg><span><b>Blank</b><small>Just cut and trim</small></span></button></div></div>
  </div>
 </section>
 
@@ -320,7 +338,10 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <section class="scr" id="help">
  <div class="top"><button class="hb" data-go="back" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1>Help</h1></div>
  <div class="body"><div class="faq">
-  <div><b>Start</b>Pick a template, then Add clips from your phone or computer.</div>
+  <div><b>Start</b>Set your brand, pick a look, add clips, trim.</div>
+  <div><b>Branding</b>Tap a post on the home screen, or Branding. Tap a brand to change its name, logo, colors, font and links. Start a new one from a style. Tap the preview to play it. Each project keeps the brand it was made with; switch it under Brand in the editor.</div>
+  <div><b>Brand</b>Title card, end card, series tag, name strip, logo and warm look on or off. Words for this template are remembered.</div>
+  <div><b>Title cards</b>Branded cards and overlays with no footage: picture, short video, or the whole set as a ZIP.</div>
   <div><b>Cut</b>Slide the film under the gold line. Tap the scissors.</div>
   <div><b>Toss, move, zoom</b>Tap a piece of film. Toss it, move it, or punch in on Hands or Face.</div>
   <div><b>Resize</b>Pinch the video to make that piece bigger or smaller, two fingers to move it. Laptop: trackpad pinch or scroll over the video. 1x puts it back.</div>
@@ -328,10 +349,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
   <div><b>Text, emoji, stickers</b>Add from Text or Emoji. Drag them on the video. Tap one to change size, length or delete.</div>
   <div><b>Captions</b>Captions, then + adds one where the gold line is. The words light up as they play.</div>
   <div><b>Music</b>Pick a song. It dips when someone talks.</div>
-  <div><b>Brand</b>Title card, end card, series tag, name strip, logo and warm look on or off. Words for this template are remembered.</div>
   <div><b>Export</b>Plays your video once while it records, so keep the screen on. Each piece makes one short branded clip per piece (the Factory).</div>
-  <div><b>Title cards</b>Branded cards and overlays with no footage: picture, short video, or the whole set as a ZIP.</div>
-  <div><b>Branding</b>Home, then Branding. Tap a brand to change its name, logo, colors, font and links. Start a new one from a style. Tap the preview to play it. Each project keeps the brand it was made with; switch it under Brand in the editor.</div>
   <div><b>Log in</b>Only needed to save. <span class="wrap" style="margin:8px 0 0"><button class="chip" data-door="out" hidden>Log out</button><button class="chip" data-door="forget" hidden>Delete my login</button></span></div>
   <div><b>Privacy</b>Your clips stay on your device. Logging in keeps your email, only to log you in.</div>
  </div></div>
@@ -379,6 +397,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <script src="bricks/engine.js"></script>
 <script src="bricks/export.js"></script>
 <script src="bricks/splicer.js"></script>
+<script src="bricks/wear.js"></script>
 <script src="bricks/save.js"></script>
 <script src="bricks/door.js" data-app="cliper"></script>
 <script src="app.js"></script>

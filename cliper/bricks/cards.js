@@ -597,7 +597,7 @@
           x.fillStyle = 'rgba(0,0,0,.55)'; x.fillText(w, X + size * 0.04, Y + size * 0.05); x.fillStyle = '#f3ead6'; x.fillText(w, X, Y);
         } else if (style === 'alt') { // tall letters, split color, sliced
           x.translate(X, Y); x.scale(sx, 1);
-          x.globalAlpha *= 0.7; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.035, 0); x.fillStyle = '#ff2bd6'; x.fillText(w, size * 0.035, 0); x.globalAlpha /= 0.7;
+          x.globalAlpha *= 0.7; x.fillStyle = '#00e5ff'; x.fillText(w, -size * 0.035, 0); x.fillStyle = '#ff4a3d'; x.fillText(w, size * 0.035, 0); x.globalAlpha /= 0.7;
           x.lineWidth = size * 0.05; x.strokeStyle = 'rgba(0,0,0,.6)'; x.strokeText(w, 0, 0); x.fillStyle = '#fff'; x.fillText(w, 0, 0);
           [[0.1, 0.04, 1]].forEach(([y0, h, d]) => { x.save(); x.beginPath(); x.rect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.clip(); x.fillStyle = '#0b0a12'; x.fillRect(-size * 0.2, y0 * size, ww / sx + size * 0.4, h * size); x.fillStyle = '#fff'; x.fillText(w, d * size * 0.05, 0); x.restore(); });
         } else if (style === 'hiphop') { // blocky, leaning, chrome face over a deep extrude
@@ -636,7 +636,7 @@
     x.save(); x.textAlign = 'center'; x.textBaseline = 'middle'; const sy = b[3] + 3.4 * u;
     if (style === 'punk') { fit(x, sub.toUpperCase(), `400 #px ${F.type}`, 3.4 * u, W * 0.7); const w = x.measureText(sub.toUpperCase()).width; x.fillStyle = '#111'; x.fillRect(W / 2 - w / 2 - 1.5 * u, sy - 2.4 * u, w + 3 * u, 4.8 * u); x.fillStyle = '#f4f1ea'; x.fillText(sub.toUpperCase(), W / 2, sy); }
     else if (style === 'country') { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 3.8 * u, W * 0.7); sp(x, 0.6 * u); x.fillStyle = '#f5e6c8'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText('— ' + sub.toUpperCase() + ' —', W / 2, sy); sp(x, 0); }
-    else if (style === 'alt') { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 3.6 * u, W * 0.7); sp(x, 1 * u); x.fillStyle = '#fff'; x.shadowColor = '#ff2bd6'; x.shadowBlur = 1.2 * u; x.fillText(sub.toUpperCase(), W / 2, sy); sp(x, 0); }
+    else if (style === 'alt') { fit(x, sub.toUpperCase(), `700 #px ${F.din}`, 3.6 * u, W * 0.7); sp(x, 1 * u); x.fillStyle = '#fff'; x.shadowColor = '#ff4a3d'; x.shadowBlur = 1.2 * u; x.fillText(sub.toUpperCase(), W / 2, sy); sp(x, 0); }
     else if (style === 'hiphop') { fit(x, sub.toUpperCase(), `400 #px ${F.block}`, 3.4 * u, W * 0.7); x.fillStyle = '#fff'; x.shadowColor = '#000'; x.shadowBlur = 0.8 * u; x.fillText(sub.toUpperCase(), W / 2, sy); }
     else { fit(x, sub, `900 #px ${F.sans}`, 3.8 * u, W * 0.7); x.lineWidth = 0.9 * u; x.strokeStyle = '#000'; x.lineJoin = 'round'; x.strokeText(sub, W / 2, sy); x.fillStyle = '#fff'; x.fillText(sub, W / 2, sy); }
     x.restore();
