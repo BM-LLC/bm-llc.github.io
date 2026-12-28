@@ -13,17 +13,34 @@ function sample(b) {
   return { ...t, brandObj: b, brand: b.id, shape: '916', title: b.name || 'Your brand', line2: b.tagline || b.owner || '',
     caption: 'Your captions look like this', capStyle: t.capStyle || 'pop', capWord: 2, parts: ['cap'], mark: true, endKind: 'social', endText: 'Follow for more' };
 }
-const back = b => `radial-gradient(120% 70% at 50% 28%, ${B.mix(b.second, b.dark, 0.72)}, ${b.dark} 70%)`;
-const PIECE = { title: 'head', cap: 'all', end: 'end' };
-function paintBig(cv, b, pv, t) { cv.style.background = back(b); C.render(cv, sample(b), PIECE[pv], { t: t == null ? 9 : t, bg: 'clear', video: t != null }); }
-let off = null; // one full-size canvas, copied down into small tiles (keeps phone memory low)
-function paintTile(cv, b, pv) {
-  off = off || document.createElement('canvas');
-  C.render(off, sample(b), PIECE[pv || 'end'], { t: 9, bg: 'clear' });
-  const w = cv.width = 216, h = cv.height = 384, x = cv.getContext('2d'), g = x.createRadialGradient(w / 2, h * 0.28, 0, w / 2, h * 0.28, h * 0.8);
-  g.addColorStop(0, B.mix(b.second, b.dark, 0.72)); g.addColorStop(0.7, b.dark); g.addColorStop(1, b.dark);
-  x.fillStyle = g; x.fillRect(0, 0, w, h); try { x.drawImage(off, 0, 0, w, h); } catch (e) {}
+const PIECE = { cap: 'all', end: 'end' };
+function fitFont(x, txt, w, size, fam) { let s = size; x.font = `${w} ${s}px ${fam}`; const m = x.measureText(txt).width; return m > 0 ? Math.min(s, s * 0.86 * 1080 / m) : s; }
+/* the brand's own card: logo, name in its font, tagline, owner and handle, on its colors (what a brand looks like at a glance) */
+function brandCard(x, W, H, b, t) {
+  const k = t == null ? 1 : Math.min(1, Math.max(0, t / 0.8)), e = 1 - Math.pow(1 - k, 3), f = B.font(b), u = W / 1080;
+  const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, b.dark); g.addColorStop(1, B.mix(b.second, b.dark, 0.55)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const r = x.createRadialGradient(W / 2, H * 0.36, 0, W / 2, H * 0.36, W * 0.75); r.addColorStop(0, B.rgba(b.main, 0.28)); r.addColorStop(1, B.rgba(b.main, 0)); x.fillStyle = r; x.fillRect(0, 0, W, H);
+  x.save(); x.globalAlpha = e; x.textAlign = 'center'; x.textBaseline = 'middle';
+  const cx = W / 2, cy = H * 0.36 + (1 - e) * 40 * u, R = 190 * u * (0.9 + 0.1 * e);
+  x.shadowColor = B.rgba(b.main, 0.6); x.shadowBlur = 40 * u; x.fillStyle = b.main; x.beginPath(); x.arc(cx, cy, R + 12 * u, 0, 7); x.fill(); x.shadowBlur = 0;
+  const img = B.logoImg(b);
+  if (img && img.complete && img.naturalWidth) { x.fillStyle = b.dark; x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); const s = Math.min(R * 1.6 / img.naturalWidth, R * 1.6 / img.naturalHeight); x.drawImage(img, cx - img.naturalWidth * s / 2, cy - img.naturalHeight * s / 2, img.naturalWidth * s, img.naturalHeight * s); }
+  else { x.fillStyle = B.mix(b.main, '#000000', 0.12); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.fill(); x.fillStyle = B.onColor(b.main); x.font = `${f[2]} ${150 * u}px ${f[1]}`; x.fillText(B.initials(b), cx, cy + 6 * u); }
+  const name = b.name || 'Your brand', ns = fitFont(x, name, f[2], 150, f[1]) * u;
+  x.font = `${f[2]} ${ns}px ${f[1]}`; x.shadowColor = B.rgba(b.main, 0.55); x.shadowBlur = 30 * u; x.fillStyle = '#ffffff'; x.fillText(name, cx, H * 0.565); x.shadowBlur = 0;
+  x.fillStyle = b.main; x.fillRect(cx - 140 * u * e, H * 0.565 + ns * 0.62, 280 * u * e, 8 * u);
+  if (b.tagline) { x.font = `700 ${46 * u}px "Nunito Sans",system-ui,sans-serif`; x.fillStyle = B.mix(b.second, '#ffffff', 0.45); x.fillText(b.tagline, cx, H * 0.565 + ns * 0.62 + 80 * u); }
+  if (b.owner) { x.font = `600 ${38 * u}px "Nunito Sans",system-ui,sans-serif`; x.fillStyle = 'rgba(255,255,255,.72)'; x.fillText(b.owner, cx, H * 0.565 + ns * 0.62 + (b.tagline ? 145 : 80) * u); }
+  const line = (b.handle || '') || b.site || b.phone || '';
+  if (line) { x.font = `800 ${44 * u}px "Nunito Sans",system-ui,sans-serif`; const w = x.measureText(line).width + 70 * u, y = H * 0.86; x.fillStyle = b.main; x.beginPath(); x.roundRect ? x.roundRect(cx - w / 2, y - 42 * u, w, 84 * u, 42 * u) : x.rect(cx - w / 2, y - 42 * u, w, 84 * u); x.fill(); x.fillStyle = B.onColor(b.main); x.fillText(line, cx, y + 2 * u); }
+  x.restore();
 }
+const vid = b => `linear-gradient(160deg, #3b3f4a, #15161b 60%), radial-gradient(circle at 50% 40%, #555, #111)`;
+function paintBig(cv, b, pv, t) {
+  if (pv === 'title') { if (cv.width !== 1080) { cv.width = 1080; cv.height = 1920; } cv.style.background = b.dark; const x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); brandCard(x, 1080, 1920, b, t); return; }
+  cv.style.background = pv === 'cap' ? vid(b) : b.dark; C.render(cv, sample(b), PIECE[pv], { t: t == null ? 9 : t, bg: 'clear', video: t != null });
+}
+function paintTile(cv, b) { const w = cv.width = 270, h = cv.height = 480, x = cv.getContext('2d'); x.setTransform(1, 0, 0, 1, 0, 0); brandCard(x, w, h, b); }
 const styleBrand = id => { const s = B.fromStyle(id); s.name = B.STYLES.find(x => x.id === id).name; return s; };
 const tileHtml = (attr, name, badge) => `<button class="bt" ${attr}><canvas></canvas><span class="bn"><b>${esc(name)}</b>${badge || ''}</span></button>`;
 
@@ -101,7 +118,7 @@ function panel() {
 function render(play) {
   const s = $('setup'), st = $('su-title');
   s.classList.toggle('hello', hello);
-  $('su-skip').hidden = !(mode === 'first');
+  $('su-skip').style.display = mode === 'first' ? '' : 'none';
   if (mode === 'first' && hello) {
     st.innerHTML = `<span class="wm" aria-hidden="true">clip<span class="er">ER</span></span><span class="by" aria-hidden="true">by</span><img src="logo.png" alt="Barrington Music">`;
     st.classList.add('appmark'); st.setAttribute('aria-label', 'clipER by Barrington Music');
