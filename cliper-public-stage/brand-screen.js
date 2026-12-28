@@ -195,7 +195,8 @@ S.addEventListener('input', e => {
 });
 S.addEventListener('change', e => { if (e.target.id === 'su-file' && e.target.files[0]) loadLogo(e.target.files[0]); });
 S.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.tagName === 'INPUT') { e.preventDefault(); const f = [...document.querySelectorAll('#su-body .fld')], i = f.indexOf(e.target); if (i >= 0 && i < f.length - 1) f[i + 1].focus(); else e.target.blur(); } });
-S.addEventListener('focusin', e => { if (e.target.classList.contains('fld')) S.classList.add('kb'); });
+S.addEventListener('focusin', e => { if (e.target.classList.contains('fld') && !S.classList.contains('kb')) { S.classList.add('kb'); fitPv(); setTimeout(fitPv, 230); } });
+document.querySelector('#setup .su-view').addEventListener('transitionend', fitPv);
 S.addEventListener('focusout', () => setTimeout(() => { if (!S.contains(document.activeElement) || !document.activeElement.classList.contains('fld')) { S.classList.remove('kb'); fitPv(); } }, 60));
 S.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return; const d = b.dataset;
