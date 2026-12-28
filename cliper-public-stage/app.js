@@ -48,7 +48,7 @@ const TIPS = {
   sync: 'Sound late on headphones? Slide right until lips match.',
   splice: 'Slide the film under the red blade. Pick <b>Start</b>, <b>Split</b> or <b>End</b>, then pull the lever. The window shows the exact frame. ‹ › move one frame.', export: 'It plays once while it records. Keep the screen on.',
   brand: 'This project\'s brand and words. Words are remembered for this template.',
-  brands: 'Your brands. <b>In use</b> goes on new projects. Each project keeps the brand it was made with.', speed: '1.05 to 1.08x for live cuts.'
+  brands: 'Tap a brand to change it. <b>In use</b> goes on new projects.', speed: '1.05 to 1.08x for live cuts.'
 };
 let tt; function toast(m) { const el = $('toast'); el.textContent = m; el.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => el.classList.remove('on'), 2200); }
 QC.toast = toast;
