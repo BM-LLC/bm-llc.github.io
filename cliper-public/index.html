@@ -192,7 +192,6 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .br-bar{display:none}.br-bar.on{display:grid}
 .act.arm{color:var(--red)}
 #setup{grid-template-rows:auto auto auto minmax(0,1fr) auto}
-#setup .su-stage{grid-row:3;height:clamp(140px,38vh,340px)}#setup .su-body{grid-row:4}#setup .su-foot{grid-row:5}
 .su-dots{display:flex;gap:6px;justify-content:center;padding:8px}.su-dots i{width:8px;height:8px;border-radius:4px;background:var(--line)}.su-dots i.done{background:var(--gold)}.su-dots i.on{width:22px;background:var(--gold2)}
 #su-cv{border-radius:10px;box-shadow:0 10px 30px #000a;cursor:pointer}
 .su-body{padding-top:4px}.su-h{font:700 20px/1.2 Cinzel,Georgia,serif;color:var(--gold2);margin:6px 2px 12px}
@@ -207,6 +206,35 @@ input[type=range]{accent-color:var(--gold);flex:1;height:40px;padding:0;border:0
 .ft{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px;display:grid;gap:6px;text-align:left;color:var(--ink)}
 .ft span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ft small{color:var(--mute);font-weight:700}.ft.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
 .hint{color:var(--mute);font-size:13px;margin:4px 2px}
+.btg,.lkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.bt{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:5px;display:grid;gap:5px;text-align:left;min-width:0}
+.bt canvas{width:100%;aspect-ratio:9/16;border-radius:10px;display:block;background:#000}
+.bt .bn{display:flex;align-items:center;gap:4px;min-width:0;padding:0 3px 2px}.bt .bn b{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bt.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.bt.add{place-items:center;align-content:center;border-style:dashed;border-color:var(--gold);min-height:160px}
+.su-view{display:grid;grid-template-rows:minmax(0,1fr) auto;height:clamp(230px,46vh,520px);padding-top:10px;background:radial-gradient(circle at 50% 35%,#1d1830,transparent 70%);transition:height .2s}
+.su-stage{display:grid;place-items:center;min-height:0;overflow:hidden;cursor:pointer}
+#su-cv{border-radius:14px;box-shadow:0 12px 34px #000b,0 0 0 1px #ffffff18}
+.su-pvs{display:flex;justify-content:center;gap:6px;padding:8px}
+.pvc{height:30px;padding:0 12px;border-radius:15px;font-size:12px;font-weight:800;color:var(--mute);border:1px solid var(--line)}.pvc.on{color:#1a1405;background:var(--gold2);border-color:var(--gold2)}
+.su-tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:8px 12px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}.su-tabs::-webkit-scrollbar{display:none}
+.stab{flex:none;height:38px;padding:0 15px;border-radius:19px;font-weight:800;font-size:14px;color:var(--mute);background:var(--panel)}.stab.on{color:#1a1405;background:var(--gold)}
+#setup.kb .su-view{height:clamp(120px,20vh,200px)}#setup.kb .su-pvs{display:none}
+#setup.hello .su-view,#setup.hello .su-tabs,#setup.hello .su-foot{display:none}
+.fld{display:block;height:50px;margin-bottom:10px}
+.lgg{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.lgt{width:96px;display:grid;justify-items:center;gap:6px;padding:12px 6px 10px;border-radius:14px;background:var(--panel);border:1px solid var(--line);cursor:pointer}.lgt.on{border-color:var(--gold);box-shadow:0 0 0 2px var(--gold)}
+.lgt img,.lgm{width:54px;height:54px;border-radius:50%;object-fit:contain;display:grid;place-items:center}.lgm.up{background:var(--panel2);color:var(--gold2)}.lgt small{font-weight:700;color:var(--mute);font-size:12px}
+.cmbr{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:0 -14px 6px;padding:4px 14px 8px}.cmbr::-webkit-scrollbar{display:none}
+.cmb{flex:none;width:64px;height:46px;border-radius:12px;border:1px solid #ffffff26;display:flex;align-items:center;justify-content:center;gap:4px}.cmb i{width:18px;height:18px;border-radius:50%}.cmb.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold2)}
+.fng{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.fnt{border:1px solid #ffffff22;border-radius:14px;padding:16px 12px 12px;display:grid;gap:6px;text-align:left;min-width:0}.fnt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.fnt small{color:#ffffffa8;font-weight:700;font-size:12px}.fnt.on{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--gold2)}
+.chip.arm{color:var(--red);border-color:var(--red)}
+@media(min-width:900px){.btg,.lkg{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+ #setup{grid-template-columns:minmax(320px,42%) minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto}
+ #setup>.top{grid-column:1/-1}#setup .su-view{grid-column:1;grid-row:2/5;height:auto;border-right:1px solid var(--line)}
+ #setup .su-tabs{grid-column:2;grid-row:2}#setup .su-body{grid-column:2;grid-row:3}#setup .su-foot{grid-column:2;grid-row:4}
+ #setup.hello .su-body{grid-column:1/-1;grid-row:2/5}#setup.kb .su-view{height:auto}}
 .srow{display:flex;align-items:center;gap:12px;font-weight:700;min-height:44px}
 label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:var(--gold2)}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
@@ -276,23 +304,17 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
 <section class="scr" id="brands">
  <div class="top"><button class="hb" data-go="brandsback" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1>Branding</h1><span class="sp"></span><button class="hb" data-tip="brands" aria-label="Help"><span class="q">?</span></button></div>
  <div class="body">
-  <h2>Your brands</h2><div class="bg" id="br-list"></div>
-  <h2>Styles</h2><div class="bg" id="br-styles"></div>
- </div>
- <div class="bar br-bar" id="br-bar">
-  <button class="act gold" id="br-use"><svg class="i"><use href="#i-check"/></svg><span>Use</span></button>
-  <button class="act" id="br-edit"><svg class="i"><use href="#i-text"/></svg><span>Edit</span></button>
-  <button class="act" id="br-dup"><svg class="i"><use href="#i-copy"/></svg><span>Copy</span></button>
-  <button class="act" id="br-del"><svg class="i"><use href="#i-trash"/></svg><span>Delete</span></button>
+  <h2>Your brands</h2><div class="btg" id="br-list"></div>
+  <h2>Start from a style</h2><div class="btg" id="br-styles"></div>
  </div>
 </section>
 
 <section class="scr" id="setup">
- <div class="top"><button class="hb" id="su-back" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1 id="su-title">Your brand</h1><span class="sp"></span><button class="chip" id="su-skip">Skip</button></div>
- <div class="su-dots" id="su-dots"></div>
- <div class="stage su-stage" id="su-stage"><canvas id="su-cv" aria-label="Brand preview"></canvas></div>
+ <div class="top"><button class="hb" id="su-back" aria-label="Back"><svg class="i"><use href="#i-back"/></svg></button><h1 id="su-title">Your brand</h1><span class="sp"></span><button class="chip" id="su-skip" hidden>Skip</button></div>
+ <div class="su-view"><div class="su-stage" id="su-stage"><canvas id="su-cv" aria-label="Brand preview"></canvas></div><div class="su-pvs" id="su-pvs"></div></div>
+ <div class="su-tabs" id="su-tabs"></div>
  <div class="body su-body" id="su-body"></div>
- <div class="su-foot"><button class="gbtn" id="su-next">Next</button></div>
+ <div class="su-foot"><button class="gbtn" id="su-next">Save</button></div>
 </section>
 
 <section class="scr" id="help">
@@ -309,7 +331,7 @@ label.chip.gold-c{background:var(--panel2);border:1px solid var(--gold);color:va
   <div><b>Brand</b>Title card, end card, series tag, name strip, logo and warm look on or off. Words for this template are remembered.</div>
   <div><b>Export</b>Plays your video once while it records, so keep the screen on. Each piece makes one short branded clip per piece (the Factory).</div>
   <div><b>Title cards</b>Branded cards and overlays with no footage: picture, short video, or the whole set as a ZIP.</div>
-  <div><b>Branding</b>Home, then Branding. Keep several brands, pick one to use, or start from a style. Edit runs the setup again. Each project keeps the brand it was made with; switch it under Brand in the editor.</div>
+  <div><b>Branding</b>Home, then Branding. Tap a brand to change its name, logo, colors, font and links. Start a new one from a style. Tap the preview to play it. Each project keeps the brand it was made with; switch it under Brand in the editor.</div>
   <div><b>Log in</b>Only needed to save. <span class="wrap" style="margin:8px 0 0"><button class="chip" data-door="out" hidden>Log out</button><button class="chip" data-door="forget" hidden>Delete my login</button></span></div>
   <div><b>Privacy</b>Your clips stay on your device. Logging in keeps your email, only to log you in.</div>
  </div></div>
