@@ -19,7 +19,7 @@ function paintBig(cv, b, pv, t) { cv.style.background = back(b); C.render(cv, sa
 let off = null; // one full-size canvas, copied down into small tiles (keeps phone memory low)
 function paintTile(cv, b, pv) {
   off = off || document.createElement('canvas');
-  C.render(off, sample(b), PIECE[pv || 'title'], { t: 9, bg: 'clear' });
+  C.render(off, sample(b), PIECE[pv || 'end'], { t: 9, bg: 'clear' });
   const w = cv.width = 216, h = cv.height = 384, x = cv.getContext('2d'), g = x.createRadialGradient(w / 2, h * 0.28, 0, w / 2, h * 0.28, h * 0.8);
   g.addColorStop(0, B.mix(b.second, b.dark, 0.72)); g.addColorStop(0.7, b.dark); g.addColorStop(1, b.dark);
   x.fillStyle = g; x.fillRect(0, 0, w, h); try { x.drawImage(off, 0, 0, w, h); } catch (e) {}
