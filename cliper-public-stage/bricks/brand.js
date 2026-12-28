@@ -4,7 +4,7 @@
 (() => {
   const QC = window.QC = window.QC || {};
   const KEY = 'qcp.brands.v1';
-  const BM = { id: 'bm', name: 'My brand', tagline: '', owner: '', phone: '', site: '', addr: '', llc: '', main: '#ff4f9a', second: '#35e0ff', dark: '#0b0a14', font: 'nun', logo: 'initials', fixed: true };
+  const BM = { id: 'bm', name: 'My brand', tagline: '', owner: '', phone: '', handle: '', site: '', addr: '', llc: '', main: '#ff4f9a', second: '#35e0ff', dark: '#0b0a14', font: 'nun', logo: 'initials', fixed: true };
   const FONTS = {
     cin: ['Classic', 'Cinzel,Georgia,serif', '700'],
     bar: ['Bold', '"Barlow Condensed","Arial Narrow",sans-serif', '700'],
@@ -76,7 +76,7 @@
     },
     dup(id) { const s = B.get(id), c = { ...s, id: uid(), name: s.name + ' copy', fixed: false }; if (c.logo === 'default') c.logo = 'default'; return B.put(c); },
     remove(id) { if (id === 'bm') return false; db.list = db.list.filter(b => b.id !== id); if (db.use === id) db.use = 'bm'; save(); B.emit(); return true; },
-    fromStyle(sid) { const s = STYLES.find(x => x.id === sid) || STYLES[0]; return { name: '', tagline: '', owner: '', phone: '', site: '', main: s.main, second: s.second, dark: s.dark, font: s.font, logo: 'initials', style: s.id }; },
+    fromStyle(sid) { const s = STYLES.find(x => x.id === sid) || STYLES[0]; return { name: '', tagline: '', owner: '', phone: '', handle: '', site: '', main: s.main, second: s.second, dark: s.dark, font: s.font, logo: 'initials', style: s.id }; },
     font: b => FONTS[b.font] || FONTS.cin,
     /* words that templates default to: the studio's own lines become this brand's */
     fill(v, b) {

@@ -22,14 +22,14 @@
   let GL = '201,168,76', GL2 = '230,200,117', PURP1 = '#4b2a7a', PURP2 = '#120a1e', PGLOW = '#9b7bff', PLUMA = 'rgba(42,22,64,.92)',
     ONG = '#140f02', TDARK = '#1a1405', TMID = '#5b4a1a', GOLDL = '#c9a84c', FW = '700', BR = null;
   const SIZES = { '916': [1080, 1920], '169': [1920, 1080], '45': [1080, 1350], '11': [1080, 1080] };
-  let STUDIO = { name: '', phone: '', site: '', llc: '', addr: '', tagline: '' };
+  let STUDIO = { name: '', phone: '', handle: '', site: '', llc: '', addr: '', tagline: '' };
   const CIN0 = F.cin;
   /* Point every color, the title font, the logo and the contact lines at one brand kit (see brand.js).
      Barrington Music keeps its exact house values. */
   function applyBrand(d) {
     const QB = QC.brand; if (!QB) return;
     const b = d && d.brandObj || QB.get(d && d.brand || QB.useId()); BR = b;
-    STUDIO = { name: b.name || '', phone: b.phone || '', site: b.site || '', llc: b.llc || b.name || '', addr: b.addr || '', tagline: b.tagline || '' };
+    STUDIO = { name: b.name || '', phone: b.phone || '', handle: b.handle || '', site: b.site || '', llc: b.llc || b.name || '', addr: b.addr || '', tagline: b.tagline || '' };
     const f = QB.font(b); F.cin = false ? CIN0 : f[1]; FW = false ? '700' : f[2];
     if (false) {
       GOLD = '#c9a84c'; GOLD2 = '#e6c875'; DGOLD = '#8a6d24'; VIOLET = '#7a5ce0'; INK = '#0b0a0f'; GL = '201,168,76'; GL2 = '230,200,117';
@@ -448,7 +448,7 @@
     const { W, H, u, wide, d, t } = o;
     const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, INK); g.addColorStop(1, PURP1); x.fillStyle = g; x.fillRect(0, 0, W, H);
     x.textAlign = 'center'; x.textBaseline = 'middle'; x.globalAlpha = ease(t / 0.4);
-    const l1 = d.endText || 'Follow for more', l2 = d.endLine || STUDIO.site || STUDIO.name || '';
+    const l1 = d.endText || 'Follow for more', l2 = d.endLine || STUDIO.handle || STUDIO.site || STUDIO.name || ''; // the brand's @handle, else its link
     const s1 = fit(x, l1, `900 #px ${F.sans}`, (wide ? 8 : 9.5) * u, W * 0.86); x.fillStyle = '#fff'; x.fillText(l1, W / 2, H * 0.45);
     if (l2) { x.globalAlpha = ease((t - 0.3) / 0.4); const s2 = fit(x, l2, `800 #px ${F.sans}`, (wide ? 4.5 : 5.2) * u, W * 0.8); const w2 = x.measureText(l2).width;
       x.fillStyle = GOLD; rr(x, W / 2 - w2 / 2 - 3 * u, H * 0.45 + s1 * 0.9 - s2 * 0.8, w2 + 6 * u, s2 * 1.6, s2 * 0.8); x.fill(); x.fillStyle = ONG; x.fillText(l2, W / 2, H * 0.45 + s1 * 0.9); }

@@ -3,7 +3,7 @@
 (() => {
   const QC = window.QC = window.QC || {};
   const base = { pal: 'purple', shape: '916', pieces: ['head', 'cap', 'end', 'all'], parts: ['head', 'cap'], mark: false, endKind: 'social',
-    endText: 'Follow for more', endLine: '@yourname', tag: '', line2: '', caption: 'Type a caption here', capStyle: 'pop' };
+    endText: 'Follow for more', endLine: '' /* end card: the brand's @handle, else its link */, tag: '', line2: '', caption: 'Type a caption here', capStyle: 'pop' };
   QC.creatorTemplates = [
     { ...base, id: 'hook', name: 'Big Words', look2: 'hook', title: 'Wait for the last part', labels: { title: 'Big words', line2: 'Small line' } },
     { ...base, id: 'pov', name: 'POV', look2: 'pov', title: 'POV: you finally nailed the bridge', capStyle: 'clean', labels: { title: 'Box words' } },
